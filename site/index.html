@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پروژه گیت — ساختمان داده | دانشگاه اصفهان (پاییز ۱۴۰۵)</title>
+  <meta name="description" content="طراحی و پیاده‌سازی یک سیستم کنترل نسخه سفارشی (VCS) از صفر، مبتنی بر ساختارهای داده اختصاصی، اسنپ‌شات هوشمند، شاخه‌بندی درختی، ادغام و مدیریت تعارض در محیط خط فرمان." />
+  <meta property="og:title" content="پروژه گیت — ساختمان داده | دانشگاه اصفهان (پاییز ۱۴۰۵)" />
+  <meta property="og:description" content="طراحی و پیاده‌سازی یک سیستم کنترل نسخه سفارشی (VCS) از صفر، مبتنی بر ساختارهای داده اختصاصی، اسنپ‌شات هوشمند، شاخه‌بندی درختی، ادغام و مدیریت تعارض در محیط خط فرمان." />
+  <meta name="theme-color" content="#0b1730" />
+  <link rel="icon" href="assets/git-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">رفتن به متن سند</a>
+
+  <header class="topbar" id="topbar">
+    <a class="tb-brand" href="#top" aria-label="بازگشت به ابتدای صفحه">
+      <img src="assets/git-logo.png" alt="" width="26" height="26" />
+      <span>پروژه گیت</span>
+    </a>
+    <div class="tb-head" aria-live="polite">
+      <span class="tb-head-label">HEAD&nbsp;→</span>
+      <span class="tb-branch"><span class="tb-branch-text" id="tb-branch">main</span></span>
+    </div>
+    <nav class="tb-actions" aria-label="ابزارها">
+      <button class="tb-btn tb-toc" id="tb-toc" type="button" aria-controls="drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <circle cx="6" cy="5" r="2" />
+          <circle cx="6" cy="19" r="2" />
+          <circle cx="18" cy="12" r="2" />
+          <path d="M6 7v10M6 9c0 3 12 0 12 3" />
+        </svg>
+        <span>فهرست</span>
+      </button>
+      <a class="tb-btn" href="spec.html" title="نسخه A4 قابل چاپ">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+        <span>نسخه A4</span>
+      </a>
+      <a class="tb-btn tb-btn-accent" href="project-git-spec.pdf" download>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+        </svg>
+        <span>PDF</span>
+      </a>
+    </nav>
+    <div class="tb-progress" aria-hidden="true"><span id="tb-progress"></span></div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-graph" aria-hidden="true">
+        <svg class="cover-branch-svg" viewBox="0 0 260 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 65 40 L 65 1060" stroke="#f05032" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+        <path d="M 65 190 C 65 245, 140 245, 140 300 L 140 530 C 140 585, 65 585, 65 640" stroke="#6fa8e8"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+        <path d="M 140 360 C 140 410, 210 410, 210 460 L 210 730 C 210 785, 65 785, 65 840" stroke="#ffb454"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+        <path d="M 65 690 C 65 730, 135 730, 135 775 L 135 895 C 135 935, 65 935, 65 975" stroke="#dbe5f7"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.9" />
+
+        <circle cx="65" cy="110" r="10" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="190" r="10" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="640" r="12" fill="#f05032" stroke="#ffffff" stroke-width="3" />
+        <circle cx="65" cy="690" r="9" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="840" r="12" fill="#ffb454" stroke="#ffffff" stroke-width="3" />
+        <circle cx="65" cy="975" r="12" fill="#dbe5f7" stroke="#ffffff" stroke-width="3" />
+
+        <circle cx="140" cy="300" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+        <circle cx="140" cy="360" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+        <circle cx="140" cy="495" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+
+        <circle cx="210" cy="465" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+        <circle cx="210" cy="595" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+        <circle cx="210" cy="710" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+
+        <circle cx="135" cy="830" r="9" fill="#0b1730" stroke="#dbe5f7" stroke-width="3.5" />
+
+        <rect x="85" y="96" width="84" height="26" rx="13" fill="#12264b" stroke="#f05032" stroke-width="1.4" />
+        <text x="127" y="113" fill="#ffc9b8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700"
+          text-anchor="middle">git init</text>
+
+        <rect x="158" y="286" width="90" height="26" rx="13" fill="#12264b" stroke="#6fa8e8" stroke-width="1.4" />
+        <text x="203" y="303" fill="#a9c9f5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">avl-tree</text>
+
+        <rect x="124" y="582" width="78" height="24" rx="12" fill="#12264b" stroke="#ffb454" stroke-width="1.4" />
+        <text x="163" y="598" fill="#ffd08a" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">lca-hash</text>
+
+        <rect x="86" y="627" width="96" height="25" rx="12" fill="#f05032" opacity="0.25" stroke="#ff9a76"
+          stroke-width="1.3" />
+        <text x="134" y="643" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700"
+          text-anchor="middle">squash merge</text>
+
+        <rect x="150" y="817" width="82" height="25" rx="12" fill="#12264b" stroke="#dbe5f7" stroke-width="1.4" />
+        <text x="191" y="833" fill="#eef3fc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">resolve</text>
+
+        <rect x="86" y="962" width="110" height="26" rx="13" fill="#dbe5f7" opacity="0.22" stroke="#dbe5f7"
+          stroke-width="1.4" />
+        <text x="141" y="979" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">HEAD → main</text>
+      </svg>
+      </div>
+
+      <div class="hero-copy">
+        <div class="hero-brand">
+          <span class="hero-uni-logo"><img src="lg.png" alt="لوگوی دانشگاه اصفهان" /></span>
+          <div class="hero-uni-text">
+            <h3>دانشگاه اصفهان</h3>
+            <p>دانشکده مهندسی کامپیوتر • درس ساختمان داده</p>
+          </div>
+        </div>
+
+        <div class="hero-title-row">
+          <span class="hero-git-logo"><img src="assets/git-logo.png" alt="لوگوی گیت" /></span>
+          <h1 class="hero-title">پروژه <span>گیت</span></h1>
+        </div>
+
+        <p class="hero-subtitle">طراحی و پیاده‌سازی یک سیستم کنترل نسخه سفارشی (VCS) از صفر، مبتنی بر ساختارهای داده اختصاصی، اسنپ‌شات هوشمند،
+          شاخه‌بندی درختی، ادغام و مدیریت تعارض در محیط خط فرمان.</p>
+
+        <div class="hero-tags">
+          <span class="cover-tag tag-orange">Custom Data Structures</span>
+          <span class="cover-tag tag-blue">Clean Architecture</span>
+          <span class="cover-tag tag-green">Smart Snapshots</span>
+          <span class="cover-tag tag-purple">Branching &amp; LCA Merge</span>
+        </div>
+
+        <div class="hero-term" aria-hidden="true">
+          <span class="ht-prompt">$</span>
+          <span class="ht-cmd" id="hero-cmd" data-text="git clone ui-ce/project-git &amp;&amp; cd project-git"></span><span
+            class="ht-caret"></span>
+          <div class="ht-out" id="hero-out">Cloning into 'project-git'... done. &nbsp;HEAD → main</div>
+        </div>
+
+        <div class="hero-cta">
+          <a class="cta cta-primary" href="#toc" data-checkout="log">
+            شروع مطالعه
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </a>
+          <a class="cta cta-ghost" href="#appendix" data-checkout="appendix">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M7 4.5v15l13-7.5z" />
+            </svg>
+            سناریوی تعاملی
+          </a>
+          <a class="cta cta-ghost" href="project-git-spec.pdf" download>دانلود PDF</a>
+        </div>
+
+        <div class="hero-meta">
+        <div class="meta-block">
+
+          <p class="meta-val">استاد درس: دکتر فاطمی</p>
+          <p class="meta-sub">نیمسال: پاییز ۱۴۰۵</p>
+          <p class="meta-sub">تاریخ تحویل: طبق زمان‌بندی اعلامی در کوئرا</p>
+        </div>
+        <div class="meta-block">
+          <h4>طراحان پروژه (تیم TA)</h4>
+          <div class="designers-grid">
+            <span class="designer-chip">امیرحسین کریمی زارچی</span>
+            <span class="designer-chip">علی زندیان</span>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <a class="hero-scroll" href="#toc" aria-label="ادامه">
+      <span>git log</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round">
+        <path d="M12 5v14M6 13l6 6 6-6" />
+      </svg>
+    </a>
+  </section>
+
+  <div class="layout">
+    <main id="content" class="doc">
+      
+
+      
+      
+
+      
+      <section class="toc-page">
+        <div class="toc-header">
+          <h2>
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="#f05032">
+              <path
+                d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z" />
+            </svg>
+            فهرست مطالب
+          </h2>
+          <span class="toc-badge">git log --graph --oneline</span>
+        </div>
+
+        <div class="toc-tree">
+          <div class="toc-chapter c-orange">
+            <a class="toc-ch-title" href="#ch1">
+              <span>فصل اول: معرفی و کلیات پروژه</span>
+              <span class="toc-ch-tag">ch-01</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s1-1">۱-۱. هدف و نمای کلی پروژه</a></li>
+              <li><a href="#s1-2">۱-۲. نکات کلی و قوانین تحویل</a></li>
+              <li><a href="#s1-3">۱-۳. فرضیات ساده‌سازی پروژه</a></li>
+              <li><a href="#s1-4">۱-۴. کتابخانه‌های مجاز و ممنوع</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter">
+            <a class="toc-ch-title" href="#ch2">
+              <span>فصل دوم: معماری نرم‌افزار</span>
+              <span class="toc-ch-tag">ch-02</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s2-1">۲-۱. پکیج‌بندی و ساختار ماژولار سیستم</a></li>
+              <li><a href="#s2-2">۲-۲. اصول و الزامات معماری</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-green">
+            <a class="toc-ch-title" href="#ch3">
+              <span>فصل سوم: ساختارهای داده اختصاصی</span>
+              <span class="toc-ch-tag">ch-03</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s3-1">۳-۱. ساختارهای داده مورد نیاز</a></li>
+              <li><a href="#s3-2">۳-۲. الزامات تحلیلی و ارزیابی ساختارها</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-purple">
+            <a class="toc-ch-title" href="#ch4">
+              <span>فصل چهارم: مدل ذخیره‌سازی و مخزن</span>
+              <span class="toc-ch-tag">ch-04</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s4-1">۴-۱. ساختار دایرکتوری مخزن (.mygit)</a></li>
+              <li><a href="#s4-2">۴-۲. مکانیزم اسنپ‌شات هوشمند</a></li>
+              <li><a href="#s4-3">۴-۳. موجودیت‌های پایه و ارجاعات</a></li>
+              <li><a href="#s4-4">۴-۴. الگوریتم هشینگ (Hasher)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter">
+            <a class="toc-ch-title" href="#ch5">
+              <span>فصل پنجم: دستورات پایه و همگام‌سازی</span>
+              <span class="toc-ch-tag">ch-05</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s5-1">۵-۱. راه‌اندازی و پیکربندی (init, register)</a></li>
+              <li><a href="#s5-2">۵-۲. رهگیری تغییرات و ثبت اسنپ‌شات</a></li>
+              <li><a href="#s5-3">۵-۳. پیمایش تاریخچه و جستجوی پایه</a></li>
+              <li><a href="#s5-4">۵-۴. همگام‌سازی با مخزن ریموت پایه</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-purple">
+            <a class="toc-ch-title" href="#ch6">
+              <span>فصل ششم: شاخه‌بندی، ادغام و بازگردانی</span>
+              <span class="toc-ch-tag">ch-06</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s6-1">۶-۱. مدیریت شاخه‌ها و جابه‌جایی</a></li>
+              <li><a href="#s6-2">۶-۲. ادغام پایه (merge) و pull-request</a></li>
+              <li><a href="#s6-3">۶-۳. شناسایی و رفع تعارضات</a></li>
+              <li><a href="#s6-4">۶-۴. بازگردانی ایمن تاریخچه (revert)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-red">
+            <a class="toc-ch-title" href="#ch7">
+              <span>فصل هفتم: الگوریتم‌های کلیدی و خطاها</span>
+              <span class="toc-ch-tag">ch-07</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s7-1">۷-۱. الگوریتم پایین‌ترین جد مشترک (LCA)</a></li>
+              <li><a href="#s7-2">۷-۲. سیستم مدیریت خطاها (Exceptions)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-green">
+            <a class="toc-ch-title" href="#ch8">
+              <span>فصل هشتم: ویژگی‌های امتیازی</span>
+              <span class="toc-ch-tag">bonus</span>
+            </a>
+            <ul class="toc-sublist">
+              <li><a href="#s8-1">۸-۱. جدول خلاصه قابلیت‌های امتیازی (۱۰ مورد)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-dark" style="grid-column: 1 / -1;">
+            <a class="toc-ch-title" href="#appendix" style="margin-bottom: 0;">
+              <span>پیوست: سناریوی نمونه (از راه‌اندازی مخزن تا رفع تعارض و مشاهده تاریخچه)</span>
+              <span class="toc-ch-tag">appendix • cli</span>
+            </a>
+          </div>
+        </div>
+
+        
+
+      </section>
+
+      
+      <section class="chapter" id="ch1" style="margin-top: 0;">
+        <div class="chapter-banner">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۱</div>
+            <h1>فصل اول: معرفی و کلیات پروژه</h1>
+          </div>
+          <span class="ch-branch-pill">branch: main / overview</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s1-1"><span class="sec-num">۱-۱</span> هدف و نمای کلی پروژه</h2>
+          <p>
+            هدف این پروژه، پیاده‌سازی یک سیستم کنترل نسخه (VCS) سفارشی از صفر در محیط خط فرمان (CLI) بدون استفاده از
+            ساختارهای داده آماده زبان برنامه‌نویسی است تا تسلط بر ساختمان داده و طراحی شی‌گرا ارزیابی شود. عملکرد سیستم
+            پنج محور اصلی را پوشش می‌دهد:
+          </p>
+
+          <div class="pillars-grid">
+            <div class="pillar-card">
+              <strong>مدیریت مخزن و فایل‌ها</strong>
+              راه‌اندازی و پیکربندی مخزن، بررسی وضعیت فایل‌ها و مشاهده فهرست فایل‌های تحت رهگیری (ایجاد، ویرایش و حذف
+              فایل‌ها توسط کاربر از طریق محیط سیستم‌عامل انجام می‌شود).
+            </div>
+            <div class="pillar-card p-orange">
+              <strong>رهگیری تغییرات و اسنپ‌شات بهینه</strong>
+              مدیریت ناحیه Staging، ثبت اسنپ‌شات‌های مبتنی بر اشاره‌گر، بازگردانی محلی (<code>restore</code>) و
+              خنثی‌سازی ایمن کامیت‌ها (<code>revert</code>).
+            </div>
+            <div class="pillar-card p-purple">
+              <strong>شاخه‌بندی، تاریخچه و جستجو</strong>
+              ایجاد و جابه‌جایی میان شاخه‌ها و کامیت‌ها، پیمایش تاریخچه، مشاهده جزئیات کامیت و جستجو در پیام‌ها.
+            </div>
+            <div class="pillar-card p-red">
+              <strong>ادغام و رفع تعارض</strong>
+              ادغام شاخه‌ها با یافتن پایین‌ترین جد مشترک (LCA)، مدیریت درخواست‌های ادغام (Pull Request) و شناسایی و رفع
+              تعارض‌ها.
+            </div>
+            <div class="pillar-card p-full">
+              <strong>همگام‌سازی مخزن</strong>
+              کپی کردن (<code>clone</code>)، ارسال (<code>push</code>) و دریافت تغییرات (<code>pull</code>) از مخزن
+              ریموت محلی.
+            </div>
+          </div>
+          <div class="diagram-card" style="margin-top: 24px;">
+            <svg viewBox="0 0 720 118" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <line x1="75" y1="54" x2="645" y2="54" stroke="#ccd6e6" stroke-width="4" stroke-linecap="round" />
+              <line x1="455" y1="54" x2="645" y2="54" stroke="#1e4b94" stroke-width="4" />
+              <line x1="265" y1="54" x2="455" y2="54" stroke="#f05032" stroke-width="4" />
+              <line x1="75" y1="54" x2="265" y2="54" stroke="#26719f" stroke-width="4" />
+
+              <circle cx="620" cy="54" r="14" fill="#1e4b94" stroke="#ffffff" stroke-width="3" />
+              <text x="620" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">1</text>
+              <text x="620" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">محیط کاری</text>
+              <text x="620" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6"
+                text-anchor="middle">Working Area</text>
+
+              <circle cx="447" cy="54" r="14" fill="#f05032" stroke="#ffffff" stroke-width="3" />
+              <text x="447" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">2</text>
+              <text x="447" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">ناحیه انتظار</text>
+              <text x="447" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">add
+                →
+                Staging (AVL)</text>
+
+              <circle cx="273" cy="54" r="14" fill="#4a4fa8" stroke="#ffffff" stroke-width="3" />
+              <text x="273" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">3</text>
+              <text x="273" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">مخزن محلی</text>
+              <text x="273" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6"
+                text-anchor="middle">commit
+                • branch • merge</text>
+
+              <circle cx="100" cy="54" r="14" fill="#26719f" stroke="#ffffff" stroke-width="3" />
+              <text x="100" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">4</text>
+              <text x="100" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">مخزن ریموت</text>
+              <text x="100" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">push
+                •
+                pull • PR</text>
+            </svg>
+            <div class="diagram-caption">چرخه اصلی جریان تغییرات در سیستم کنترل نسخه (.mygit)</div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s1-2"><span class="sec-num">۱-۲</span> نکات کلی و قوانین تحویل</h2>
+          <ul class="git-list">
+            <li><strong>زمان‌بندی و بستر تحویل:</strong> تاریخ تحویل و چک‌پوینت‌ها در کوئرا اعلام می‌شود. پیاده‌سازی و
+              تحویل روی گیت‌هاب و از طریق ارسال لینک ریپازیتوری در کوئرا انجام می‌گیرد.</li>
+            <li><strong>محدودیت کتابخانه‌ای:</strong> استفاده از ساختارهای داده و الگوریتم‌های آماده کتابخانه استاندارد
+              زبان ممنوع است و منجر به کسر کامل نمره بخش مربوطه می‌شود (جزئیات دقیق در بخش ۱-۴).</li>
+            <li><strong>معماری و شی‌گرایی:</strong> رعایت اصول شی‌گرایی (محصورسازی، ارث‌بری و چندریختی)، تفکیک وظایف
+              لایه‌ها و اصل تک‌مسئولیتی (SRP) در نمره‌دهی مؤثر است.</li>
+            <li><strong>انعطاف در پیاده‌سازی و توسعه:</strong> تصمیم‌گیری درباره جزئیات ذکرنشده (مانند امضای دقیق متدها،
+              نوع متغیرها و کلاس‌ها یا ساختارهای کمکی اضافه) بر عهده دانشجو است؛ به شرط کارکرد صحیح، عدم استفاده از
+              کتابخانه‌های ممنوع و حفظ مرزبندی لایه‌ها.</li>
+            <li><strong>بخش‌های امتیازی:</strong> پیاده‌سازی موارد امتیازی اختیاری است، اما تسلط کامل بر منطق و کدهای
+              پیاده‌سازی‌شده در ارائه الزامی است.</li>
+            <li><strong>مستندات (فایل PDF پیوست):</strong> همراه با تحویل پروژه، ارائه یک فایل PDF پیوست (گزارش پروژه)
+              شامل نحوه کامپایل و اجرا، فهرست دستورات و بخش‌های امتیازی پیاده‌سازی‌شده و تحلیل‌های بخش ۳-۲ الزامی است.</li>
+          </ul>
+
+          <div class="callout callout-red">
+            <div class="callout-title">⚠️ قانون اصالت کد و عدم تقلب</div>
+            هرگونه مشابهت غیرمعمول میان پروژه‌ها، منجر به <strong>صفر شدن نمره تقلب‌گیرنده</strong> و <strong>کسر کل
+              نمره پروژه از فرد تقلب‌دهنده</strong> خواهد شد.
+          </div>
+        </div>
+
+        <h2 class="sec-title page-break" id="s1-3"><span class="sec-num">۱-۳</span> فرضیات ساده‌سازی پروژه</h2>
+        <p>این پروژه در ۸ مورد زیر عمداً ساده‌تر از گیت واقعی طراحی شده و مبنای ارزیابی است:</p>
+        <ol class="assumptions-list">
+          <li>
+            <div><strong>تک‌کاربره بودن:</strong> در بخش پایه، مخزن تک‌کاربره است و نیازی به مدیریت دسترسی هم‌زمان چند
+              کاربر نیست.</div>
+          </li>
+          <li>
+            <div><strong>وضعیت مخزن خالی:</strong> دستور <code>init</code> کامیتی نمی‌سازد؛ تا پیش از اولین کامیت، دستور
+              <code>log</code> پیام <code>No commits yet</code> چاپ می‌کند و دستورات وابسته به کامیت
+              (<code>branch</code>، <code>checkout</code>، <code>merge</code>، <code>revert</code>، <code>show</code> و
+              <code>push</code>) با خطا متوقف می‌شوند.
+            </div>
+          </li>
+          <li>
+            <div><strong>محدودیت در Detached HEAD:</strong> در صورت <code>checkout</code> مستقیم روی یک کامیت قدیمی،
+              تنها مشاهده فایل‌ها و تاریخچه مجاز است و دستورات <code>branch</code> (با ورودی)، <code>commit</code>،
+              <code>merge</code> و <code>revert</code> با خطا متوقف می‌شوند.
+            </div>
+          </li>
+          <li>
+            <div><strong>آدرس‌دهی مستقیم اشاره‌گرها:</strong> تمام کامیت‌ها متمرکز در مسیر <code>.mygit/commits/</code>
+              ذخیره می‌شوند و شناسه هر کامیت یکتاست. اشاره‌گر فایل‌های بدون تغییر تنها شناسه کامیت دارای کپی فیزیکی فایل
+              (<code>sourceCommitId</code>) را نگه می‌دارد و اشاره‌گر به اشاره‌گر مجاز نیست.</div>
+          </li>
+          <li>
+            <div><strong>ساختار شاخه:</strong> هر شاخه یک اشاره‌گر به شناسه کامیت در
+              <code>.mygit/refs/heads/&lt;branch_name&gt;</code> است (به همراه اطلاعات شاخه والد و نقطه انشعاب برای
+              بازسازی <code>BranchTree</code>) که در لحظه ساخت روی آخرین کامیت شاخه مبدأ تنظیم می‌شود. حذف یا تغییر نام
+              شاخه در پروژه وجود ندارد.
+            </div>
+          </li>
+          <li>
+            <div><strong>ادغام فشرده (Squash Merge)، تعارض در سطح فایل و PR ساده:</strong> در بخش پایه، ادغام محلی
+              (<code>git merge</code>) به صورت یک کامیت تک‌والدی روی شاخه مقصد ثبت می‌شود و اگر فایلی در هر دو شاخه تغییر
+              کرده باشد، کل فایل متعارض شناخته شده و محتوای دو نسخه (<code>ours</code> و <code>theirs</code>) در آن قرار
+              می‌گیرد. همچنین در ریموت هم‌زمان تنها یک <code>pull-request</code> باز پشتیبانی شده و پذیرش آن صرفاً در
+              حالت <code>Fast-Forward</code> (بدون بررسی تعارض در ریموت) مجاز است (تعارض خط‌به‌خط و ادغام دووالدی در بخش
+              امتیازی است).</div>
+          </li>
+          <li>
+            <div><strong>شروط ساده push، pull و revert:</strong> اجرای <code>push</code> فقط زمانی مجاز است که ریموت
+              کامیت جدیدی نداشته باشد، <code>pull</code> فقط در صورت نداشتن کامیت ارسال‌نشده در شاخه محلی مجاز است و
+              <code>revert</code> فقط زمانی مجاز است که فایل‌های آن کامیت در کامیت‌های بعدی دوباره تغییر نکرده باشند.
+            </div>
+          </li>
+          <li>
+            <div><strong>قوانین فایل‌ها و مسیرها:</strong> تمام فایل‌ها متنی فرض می‌شوند و پوشه‌های خالی در کامیت ثبت
+              نمی‌گردند. همه مسیرها به صورت نسبی از ریشه Working Area و با جداکننده <code>/</code> ذخیره می‌شوند. پوشه
+              مخفی مخزن (<code>.mygit</code>) نباید ردیابی، نمایش یا حذف شود و خروج مسیر از ریشه پروژه (به جز مسیر مخزن
+              ریموت در دستورات <code>git remote</code> و <code>git clone</code>) مجاز نیست.</div>
+          </li>
+        </ol>
+
+        <div class="sec-block page-break">
+          <h2 class="sec-title" id="s1-4" style="margin-top: 0;"><span class="sec-num">۱-۴</span> کتابخانه‌های مجاز و
+            ممنوع</h2>
+          <p>مثال‌های زیر برای جاوا هستند و معادل آن‌ها در سایر زبان‌ها ملاک است:</p>
+
+          <div class="callout callout-red">
+            <div class="callout-title">⛔ ممنوع</div>
+            تمامی ساختارهای داده آماده (<code>List</code>، <code>ArrayList</code>، <code>LinkedList</code>،
+            <code>Map</code>، <code>HashMap</code>، <code>TreeMap</code>، <code>Set</code>، <code>HashSet</code>،
+            <code>Queue</code>، <code>Deque</code>، <code>Stack</code>، <code>Vector</code>، <code>PriorityQueue</code>
+            و مشابه آن‌ها)، متدهای آماده مرتب‌سازی و جستجو (<code>Arrays.sort</code>، <code>Arrays.binarySearch</code> و
+            متدهای <code>Collections</code>) و <code>Stream API</code>. استفاده از آرایه خام زبان مجاز است.
+          </div>
+
+          <div class="callout callout-green">
+            <div class="callout-title">✅ مجاز</div>
+            کار با رشته‌ها (<code>String</code> و <code>StringBuilder</code>)، خواندن ورودی کنسول (<code>Scanner</code>
+            یا <code>BufferedReader</code>)، تمامی کلاس‌ها و متدهای استاندارد کار با فایل و پوشه (<code>java.io</code> و
+            <code>java.nio.file</code> از جمله <code>Files.readAllLines</code>، <code>Files.readString</code>،
+            <code>Files.list</code> و <code>Files.walk</code> و معادل آن‌ها در سایر زبان‌ها)، کار با زمان
+            (<code>java.time</code>) و کلاس‌های <code>Exception</code> زبان برای ارث‌بری استثناهای اختصاصی.<br />
+            <strong>توجه:</strong> خروجی متدهای کار با فایل که <code>Collection</code> یا <code>Stream</code>
+            برمی‌گردانند باید صرفاً در لحظه خواندن یا پیمایش دیسک مصرف شده و برای نگهداری، پردازش، جستجو و مرتب‌سازی به
+            ساختارهای داده اختصاصی پروژه (مانند <code>MyArrayList</code> و <code>AVLTree</code>) منتقل شوند.
+          </div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">🔐 مجاز فقط در Hasher و بخش‌های امتیازی</div>
+            <strong>در Hasher:</strong> محاسبه SHA-1 با پیاده‌سازی استاندارد زبان (مانند <code>MessageDigest</code> در
+            جاوا) فقط داخل کلاس <code>Hasher</code> مجاز است و پیاده‌سازی دستی SHA-1 الزامی نیست.<br />
+            <strong>در بخش‌های امتیازی شبکه، ربات و هوش مصنوعی:</strong> کتابخانه‌های شبکه، HTTP، پردازش JSON و هم‌روندی
+            (مانند <code>java.net</code>، <code>java.net.http</code>، <code>java.util.concurrent</code> و
+            <code>Gson</code>) فقط در کدهای همان بخش‌ها مجازند و نباید جایگزین ساختارهای داده پروژه شوند. استفاده از
+            ابزار ساخت (<code>Maven</code> یا <code>Gradle</code>) مجاز است. در صورت تردید درباره مجاز بودن یک کلاس یا
+            کتابخانه، پیش از استفاده از دستیاران آموزشی سؤال کنید.
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch2">
+        <div class="chapter-banner b-blue">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۲</div>
+            <h1>فصل دوم: معماری نرم‌افزار</h1>
+          </div>
+          <span class="ch-branch-pill">branch: arch/clean-layers</span>
+        </div>
+
+        <h2 class="sec-title" id="s2-1"><span class="sec-num">۲-۱</span> پکیج‌بندی و ساختار ماژولار سیستم</h2>
+        <p>معماری سیستم بر اساس تفکیک وظایف در ۶ ماژول (پکیج) اصلی طراحی شده است:</p>
+
+        
+        <div class="diagram-card">
+          <svg viewBox="0 0 740 258" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f5d78" />
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e4b94" />
+              </marker>
+            </defs>
+
+            <rect x="20" y="18" width="150" height="86" rx="10" fill="#e8eef9" stroke="#1e4b94" stroke-width="1.8" />
+            <text x="95" y="42" fill="#1e4b94" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">View</text>
+            <text x="95" y="66" fill="#17213a" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">CLI /
+              ConsoleView</text>
+            <text x="95" y="86" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="9"
+              text-anchor="middle">رابط خط فرمان</text>
+
+            <line x1="170" y1="61" x2="225" y2="61" stroke="#1e4b94" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+            <rect x="230" y="14" width="250" height="94" rx="10" fill="#ecedfa" stroke="#4a4fa8" stroke-width="1.8" />
+            <text x="355" y="37" fill="#4a4fa8" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">Service Layer</text>
+            <text x="355" y="57" fill="#17213a" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">Branch
+              • Commit • Merge • History</text>
+            <text x="355" y="74" fill="#17213a" font-family="JetBrains Mono" font-size="8.6"
+              text-anchor="middle">Repository • Remote • Workspace</text>
+            <text x="355" y="93" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="9"
+              text-anchor="middle">منطق تجاری و هماهنگی دستورات</text>
+
+            <line x1="480" y1="61" x2="565" y2="61" stroke="#1e4b94" stroke-width="2.2" stroke-dasharray="5,3"
+              marker-end="url(#arr-blue)" />
+            <rect x="492" y="41" width="60" height="16" rx="4" fill="#fff" stroke="#ccd6e6" />
+            <text x="522" y="52" fill="#1e4b94" font-family="JetBrains Mono" font-size="7.5" font-weight="700"
+              text-anchor="middle">Interface</text>
+
+            <rect x="570" y="18" width="150" height="86" rx="10" fill="#fff2ef" stroke="#f05032" stroke-width="1.8" />
+            <text x="645" y="42" fill="#f05032" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">Storage</text>
+            <text x="645" y="64" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">FileManager</text>
+            <text x="645" y="79" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">RepositoryStorage</text>
+
+            <rect x="18" y="138" width="704" height="106" rx="12" fill="#ffffff" stroke="#26719f" stroke-width="1.6"
+              stroke-dasharray="6,4" />
+            <rect x="275" y="128" width="190" height="20" rx="10" fill="#e6f1f8" stroke="#26719f" stroke-width="1.2" />
+            <text x="370" y="142" fill="#26719f" font-family="Vazirmatn, Noto Sans Arabic" font-size="9.5"
+              font-weight="800" text-anchor="middle">هسته مستقل (بدون وابستگی به لایه‌های بالا)</text>
+
+            <line x1="355" y1="108" x2="355" y2="125" stroke="#4f5d78" stroke-width="1.8" marker-end="url(#arr-dark)" />
+            <line x1="645" y1="104" x2="645" y2="135" stroke="#4f5d78" stroke-width="1.8" marker-end="url(#arr-dark)" />
+
+            <rect x="34" y="156" width="214" height="76" rx="8" fill="#f5f8fd" stroke="#2a3b63" stroke-width="1.4" />
+            <text x="141" y="176" fill="#0b1730" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Core</text>
+            <text x="141" y="196" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">TrackedFile • Commit • Branch</text>
+            <text x="141" y="211" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">Repository • Conflict • StagingArea</text>
+            <text x="141" y="224" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">RefTable • Config • MergeState • PR</text>
+
+            <rect x="264" y="156" width="256" height="76" rx="8" fill="#e6f1f8" stroke="#26719f" stroke-width="1.4" />
+            <text x="392" y="176" fill="#26719f" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Data Structures</text>
+            <text x="392" y="197" fill="#17213a" font-family="JetBrains Mono" font-size="8.3"
+              text-anchor="middle">BranchTree • BST • AVLTree • HashMap</text>
+            <text x="392" y="214" fill="#17213a" font-family="JetBrains Mono" font-size="8.1"
+              text-anchor="middle">ArrayList • DoublyLinkedList • PriorityQueue</text>
+
+            <rect x="536" y="156" width="170" height="76" rx="8" fill="#fff4dc" stroke="#b45309" stroke-width="1.4" />
+            <text x="621" y="178" fill="#b45309" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Algorithms</text>
+            <text x="621" y="200" fill="#17213a" font-family="JetBrains Mono" font-size="9" text-anchor="middle">Hasher
+              (SHA-1)</text>
+            <text x="621" y="217" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">DiffEngine</text>
+          </svg>
+          <div class="diagram-caption">نمودار معماری لایه‌ای و جهت مجاز وابستگی میان ۶ ماژول اصلی سیستم</div>
+        </div>
+
+        <table class="gh-table keep-together">
+          <thead>
+            <tr>
+              <th style="width: 24%;">ماژول (پکیج)</th>
+              <th>اجزا و کلاس‌های اصلی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-mono">Core</td>
+              <td><code>TrackedFile</code>، <code>Commit</code>، <code>Branch</code>، <code>Repository</code>،
+                <code>Conflict</code>، <code>StagingArea</code>، <code>RefTable</code> / <code>Config</code>،
+                <code>PullRequest</code> / <code>MergeState</code>
+              </td>
+            </tr>
+            <tr>
+              <td class="td-mono">Service</td>
+              <td><code>BranchService</code>، <code>CommitService</code>، <code>MergeService</code>،
+                <code>RepositoryService</code>، <code>HistoryService</code>، <code>RemoteService</code>،
+                <code>WorkspaceService</code>
+              </td>
+            </tr>
+            <tr>
+              <td class="td-mono">View</td>
+              <td><code>CLI</code> / <code>ConsoleView</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">Data Structures</td>
+              <td><code>BranchTree</code>، <code>MyArrayList</code>، <code>MyLinkedList</code> (دوطرفه)،
+                <code>MyPriorityQueue</code>، <code>MyHashMap</code>، <code>BST</code>، <code>AVLTree</code> — و
+                ساختارهای اختیاری <code>MyStack</code> و <code>FileTree</code> (ویژه بخش‌های امتیازی)
+              </td>
+            </tr>
+            <tr>
+              <td class="td-mono">Storage</td>
+              <td><code>FileManager</code> / <code>RepositoryStorage</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">Algorithms</td>
+              <td><code>Hasher</code>، <code>DiffEngine</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s2-2"><span class="sec-num">۲-۲</span> اصول و الزامات معماری</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 26%;">اصل معماری</th>
+                <th>شرح الزامات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>مسیر یک‌طرفه وابستگی</strong></td>
+                <td>لایه <code>View</code> فقط مجاز به ارتباط با <code>Service</code> است و دسترسی مستقیم آن به
+                  <code>Core</code>، <code>Storage</code> یا ساختارهای داده ممنوع است. ارتباط <code>Service</code> با
+                  <code>Storage</code> باید صرفاً از طریق واسط (Interface) انجام شود و <code>Storage</code> تنها مجاز به
+                  استفاده از <code>Core</code> و <code>DataStructures</code> است.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>ایزوله‌سازی هسته</strong></td>
+                <td>پکیج‌های <code>Core</code>، <code>DataStructures</code> و <code>Algorithms</code> باید کاملاً مستقل
+                  بوده و هیچ‌گونه وابستگی به لایه‌های <code>View</code>، <code>Service</code> و <code>Storage</code>
+                  نداشته باشند.</td>
+              </tr>
+              <tr>
+                <td><strong>مسئولیت واحد (SRP)</strong></td>
+                <td>وظایف کلاس‌ها و سرویس‌ها باید کاملاً تفکیک شود.</td>
+              </tr>
+              <tr>
+                <td><strong>اصل باز/بسته (OCP)</strong></td>
+                <td>ماژول‌هایی مانند <code>DiffEngine</code>، <code>Hasher</code> و سرویس‌ها باید به گونه‌ای طراحی شوند
+                  که افزودن الگوریتم‌های جدید یا قابلیت‌های امتیازی با کمترین تغییر در کدهای پایه امکان‌پذیر باشد.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch3">
+        <div class="chapter-banner b-green">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۳</div>
+            <h1>فصل سوم: ساختارهای داده اختصاصی</h1>
+          </div>
+          <span class="ch-branch-pill">pkg: datastructures</span>
+        </div>
+
+        <h2 class="sec-title" id="s3-1"><span class="sec-num">۳-۱</span> ساختارهای داده مورد نیاز</h2>
+        <p>تمامی ساختارهای زیر باید از صفر در پکیج <code>datastructures</code> پیاده‌سازی شده و در بخش‌های مشخص‌شده به
+          کار گرفته شوند:</p>
+
+        <table class="gh-table table-compact keep-together">
+          <thead>
+            <tr>
+              <th style="width: 21%;">ساختار داده</th>
+              <th style="width: 39%;">کاربرد در سیستم</th>
+              <th style="width: 40%;">نکات کلیدی پیاده‌سازی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-mono">MyArrayList</td>
+              <td>مدیریت لیست‌های پویا (فهرست فایل‌های متعارض، خروجی <code>status</code> و <code>ls-files</code> و لیست
+                مرتب‌شده ورودی <code>Hasher</code>)</td>
+              <td>آرایه پویا با قابلیت تغییر اندازه خودکار</td>
+            </tr>
+            <tr>
+              <td class="td-mono">MyHashMap</td>
+              <td>جدول ارجاعات شاخه‌ها (<code>RefTable</code>) و ثبت گره‌های ملاقات‌شده در الگوریتم‌ها</td>
+              <td>نگاشت کلید-مقدار با تابع هش اختصاصی و مدیریت برخورد (Collision Handling)</td>
+            </tr>
+            <tr>
+              <td><code style="color:#1e4b94;font-weight:700;">MyLinkedList</code><br /><span
+                  class="badge badge-blue">دوطرفه (Doubly)</span></td>
+              <td>نگهداری زنجیره کامیت‌های اختصاصی هر شاخه (از نقطه انشعاب تا <code>HEAD</code> همان شاخه) درون گره
+                متناظر در <code>BranchTree</code> برای پیمایش در <code>log</code></td>
+              <td>پیاده‌سازی به صورت لیست پیوندی دوطرفه (Doubly Linked List)؛ هر گره صرفاً ارجاع (<code>Reference</code>
+                یا <code>commit_id</code>) به شیء کامیت موجود در <code>BST</code> است تا از تکرار کامیت‌های مشترک
+                جلوگیری شود. درج کامیت جدید در انتها (<code>Tail</code>) و پیمایش <code>log</code> از انتها به ابتدا
+                (جدیدترین به قدیمی‌ترین) انجام می‌شود.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">MyPriorityQueue</td>
+              <td>رتبه‌بندی نتایج دستور <code>git search</code> بر اساس امتیاز و تکرار کلمه کلیدی</td>
+              <td>پیاده‌سازی مبتنی بر Max-Heap</td>
+            </tr>
+            <tr>
+              <td class="td-mono">BranchTree</td>
+              <td>نگهداری ساختار درختی شاخه‌ها، روابط والد-فرزندی آن‌ها و لیست پیوندی دوطرفه هر شاخه؛ فهرست‌کردن شاخه‌ها
+                در دستور <code>git branch</code> بدون ورودی</td>
+              <td>هر گره شامل نام شاخه، شاخه والد، شناسه کامیت نقطه انشعاب (<code>forkCommitId</code>) و یک
+                <code>MyLinkedList</code> دوطرفه از کامیت‌های اختصاصی همان شاخه است (نمایش گرافیکی و درختی در کنسول جزو
+                بخش امتیازی ۱۰ است).
+              </td>
+            </tr>
+            <tr>
+              <td class="td-mono">BST</td>
+              <td>نگهداری مرجع واحد و شاخص‌گذاری سراسری تمام کامیت‌های مخزن بر اساس <code>commit_id</code> و پیمایش
+                سراسری بدون تکرار در <code>git search</code></td>
+              <td>هر شیء کامیت دقیقاً یک بار در <code>BST</code> ذخیره می‌شود؛ بازیابی سریع در <code>show</code>،
+                <code>checkout</code>، <code>revert</code>، دنبال کردن <code>parentHash</code> (در <code>LCA</code> و
+                <code>Detached HEAD</code>)، تشخیص کامیت‌های جدید در <code>push</code>/<code>pull</code> و جستجوی کامل
+                پیام کامیت‌ها در <code>search</code>
+              </td>
+            </tr>
+            <tr>
+              <td class="td-mono">AVLTree</td>
+              <td>نگهداری فهرست فایل‌های هر کامیت و ناحیه Staging بر اساس مسیر فایل</td>
+              <td>تضمین تعادل با چرخش‌ها و ضریب توازن برای جستجو و مقایسه در زمان <code>O(log n)</code></td>
+            </tr>
+            <tr>
+              <td><code style="color:#4a4fa8;">MyStack</code><span class="badge badge-green">امتیازی</span></td>
+              <td>نگهداری تاریخچه عملیات‌ها در مکانیزم <code>Undo</code></td>
+              <td>فقط در صورت پیاده‌سازی بخش امتیازی ۳ الزامی است</td>
+            </tr>
+            <tr>
+              <td><code style="color:#4a4fa8;">FileTree</code><span class="badge badge-green">امتیازی</span></td>
+              <td>نمایش ساختار سلسله‌مراتبی پوشه‌ها و فایل‌ها در دستور <code>tree</code></td>
+              <td>فقط در صورت پیاده‌سازی بخش امتیازی مدیریت فایل در کنسول الزامی است</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-blue">
+          <div class="callout-title">💾 ذخیره و بازسازی ساختارها روی دیسک</div>
+          منبع اصلی داده‌ها فایل‌های پوشه <code>.mygit</code> روی دیسک است. هنگام اجرای برنامه، ابتدا <code>BST</code>
+          سراسری کامیت‌ها از پوشه <code>commits/</code> بازسازی شده و سپس ساختارهای <code>BranchTree</code> (به همراه
+          لیست پیوندی دوطرفه اختصاصی هر شاخه با ارجاع به کامیت‌های <code>BST</code>)، <code>RefTable</code> و
+          <code>AVLTree</code> ناحیه <code>staging</code> از روی دیسک بازسازی می‌شوند. پس از هر دستوری که وضعیت مخزن را
+          تغییر دهد، تغییرات روی دیسک ذخیره می‌گردند. فرمت فایل‌های متاداده آزاد است، اما فرمت متنی خوانا توصیه می‌شود.
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s3-2"><span class="sec-num">۳-۲</span> الزامات تحلیلی و ارزیابی ساختارها</h2>
+          <p>در فایل PDF پیوست (گزارش نهایی پروژه)، ارائه تحلیل فنی شامل موارد زیر الزامی است:</p>
+          <ul class="git-list">
+            <li><strong>پیچیدگی زمانی:</strong> محاسبه مرتبه اجرایی (<code>O</code> بزرگ) برای عملیات‌های اصلی (درج،
+              حذف، جستجو و دسترسی) هر ساختار در بهترین، متوسط و بدترین حالت.</li>
+            <li><strong>پیچیدگی فضایی:</strong> محاسبه حافظه مصرفی هر ساختار بر حسب تعداد عناصر (<code>n</code>).</li>
+            <li><strong>مدیریت حالت‌های خاص:</strong> تحلیل رفتار ساختارها در شرایطی مانند کانتینر خالی، پر شدن آرایه،
+              برخورد کلیدها در جدول هش و خروج درخت AVL از تعادل.</li>
+            <li><strong>تحلیل دستورات اصلی:</strong> محاسبه پیچیدگی زمانی دستورات <code>git add</code>،
+              <code>git status</code>، <code>git commit</code>، <code>git checkout</code> و <code>git merge</code> بر
+              حسب تعداد فایل‌ها (<code>f</code>) و تعداد کامیت‌های پیمایش‌شده (<code>c</code>).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch4">
+        <div class="chapter-banner b-purple">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۴</div>
+            <h1>فصل چهارم: مدل ذخیره‌سازی و ساختار مخزن</h1>
+          </div>
+          <span class="ch-branch-pill">dir: .mygit/</span>
+        </div>
+
+        <p>
+          ذخیره‌سازی سیستم بر پایه مخزن متمرکز کامیت‌ها، شاخه‌های مبتنی بر اشاره‌گر (Refs) و اسنپ‌شات هوشمند طراحی شده
+          است تا ضمن حفظ دسترسی به کل فایل‌های پروژه در هر کامیت، از کپی تکراری فایل‌های بدون تغییر جلوگیری شود.
+        </p>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-1"><span class="sec-num">۴-۱</span> ساختار دایرکتوری مخزن (<code>.mygit</code>)
+          </h2>
+          <p>با اجرای <code>git init</code>، دایرکتوری مخفی <code>.mygit</code> در ریشه محیط کاری (Working Area) ایجاد
+            می‌شود (نام <code>.mygit</code> عمداً برای جلوگیری از تداخل با پوشه <code>.git</code> واقعی انتخاب شده است):
+          </p>
+
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                  class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+              <span class="terminal-title">repository-layout — .mygit/</span>
+            </div>
+            <table class="tree-table">
+              <tr>
+                <td class="tree-path"><span class="tc-dir">&lt;Working Area&gt;/</span></td>
+                <td class="tree-desc">محیط کاری شامل فایل‌ها و پوشه‌های جاری پروژه</td>
+              </tr>
+              <tr>
+                <td class="tree-path">└── <span class="tc-dir">.mygit/</span></td>
+                <td class="tree-desc">دایرکتوری مخفی مخزن کنترل نسخه</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">HEAD</span></td>
+                <td class="tree-desc">متن <code>ref: &lt;branch_name&gt;</code> در حالت عادی، یا شناسه کامیت در Detached
+                  HEAD</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">config</span></td>
+                <td class="tree-desc">نام و ایمیل کاربر (<code>register</code>) و مسیر مخزن ریموت (<code>remote</code>)
+                </td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">MERGE_STATE</span></td>
+                <td class="tree-desc">فقط در ادغام نیمه‌کاره: شاخه مبدأ، کامیت پایه، آخرین کامیت مبدأ و فهرست فایل‌های
+                  متعارض</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">staging/</span></td>
+                <td class="tree-desc">کپی فایل‌های staged به همراه فهرست مسیر، نوع تغییر (<code>ADDED</code> /
+                  <code>MODIFIED</code> / <code>DELETED</code>) و هش
+                </td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">refs/heads/</span><span
+                    class="tc-file">&lt;branch&gt;</span></td>
+                <td class="tree-desc">شناسه آخرین کامیت شاخه + اطلاعات شاخه والد/نقطه انشعاب (جهت بازسازی
+                  <code>BranchTree</code>)
+                </td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">commits/</span><span
+                    class="tc-dir">&lt;commit_id&gt;/</span></td>
+                <td class="tree-desc">فایل متاداده، فهرست فایل‌های کامیت (کپی یا اشاره‌گر) و زیرپوشه <code>files/</code>
+                </td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="tc-dir">pull-requests/</span></td>
+                <td class="tree-desc">فقط در مخزن ریموت: نگهداری درخواست‌های ادغام (بخش ۶-۲)</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-2"><span class="sec-num">۴-۲</span> مکانیزم اسنپ‌شات هوشمند (کپی تغییرات و
+            اشاره‌گرها)</h2>
+          <ul class="git-list">
+            <li><strong>فایل‌های تغییریافته یا جدید:</strong> کپی فیزیکی آن‌ها داخل پوشه <code>files/</code> همان کامیت
+              ذخیره می‌شود.</li>
+            <li><strong>فایل‌های بدون تغییر:</strong> کپی جدیدی ساخته نمی‌شود؛ در فهرست فایل‌های کامیت یک اشاره‌گر حاوی
+              شناسه کامیت (<code>commit_id</code>) به آخرین کپی فیزیکی فایل ثبت می‌شود. اگر فایل در کامیت قبلی نیز
+              اشاره‌گر بوده باشد، همان اشاره‌گر بدون تغییر منتقل می‌شود تا زنجیره اشاره‌گر ایجاد نشود.</li>
+            <li><strong>فایل‌های حذف‌شده:</strong> فایلی که با نوع <code>DELETED</code> در staging ثبت شده، در فهرست
+              فایل‌های کامیت جدید قرار نمی‌گیرد.</li>
+            <li><strong>بازگردانی وضعیت:</strong> برای برگشتن به هر کامیت، فایل‌های کپی‌شده در خود کامیت و فایل‌های قابل
+              دسترس از طریق اشاره‌گر یکجا در Working Area بارگذاری می‌شوند. فایل‌های خارج از فهرست آن کامیت، بخشی از آن
+              محسوب نمی‌شوند.</li>
+          </ul>
+
+          
+
+          <div class="diagram-card">
+            <svg viewBox="0 -14 720 170" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4fa8" />
+                </marker>
+              </defs>
+
+              <rect x="24" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#1e4b94" stroke-width="1.6" />
+              <rect x="24" y="16" width="200" height="28" rx="9" fill="#1e4b94" />
+              <text x="124" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C1 (3f2a9c1)</text>
+              <rect x="38" y="54" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="124" y="69" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → [Physical Copy]</text>
+              <rect x="38" y="82" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="124" y="97" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt → [Physical Copy]</text>
+              <text x="124" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">کامیت اولیه (کپی مستقیم)</text>
+
+              <rect x="260" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#4a4fa8" stroke-width="1.6" />
+              <rect x="260" y="16" width="200" height="28" rx="9" fill="#4a4fa8" />
+              <text x="360" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C2 (5c7b2f9)</text>
+              <rect x="274" y="54" width="172" height="22" rx="5" fill="#ecedfa" stroke="#4a4fa8" />
+              <text x="360" y="69" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → Pointer(C1)</text>
+              <rect x="274" y="82" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="360" y="97" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt → [New Copy v2]</text>
+              <text x="360" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">فقط b.txt تغییر کرده است</text>
+
+              <rect x="496" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#f05032" stroke-width="1.6" />
+              <rect x="496" y="16" width="200" height="28" rx="9" fill="#f05032" />
+              <text x="596" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C3 (9e14b07)</text>
+              <rect x="510" y="54" width="172" height="22" rx="5" fill="#ecedfa" stroke="#4a4fa8" />
+              <text x="596" y="69" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → Pointer(C1)</text>
+              <rect x="510" y="82" width="172" height="22" rx="5" fill="#fdeceb" stroke="#c4262e"
+                stroke-dasharray="3,2" />
+              <text x="596" y="97" fill="#c4262e" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt (DELETED — حذف از لیست)</text>
+              <text x="596" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">اشاره مستقیم به C1 (بدون زنجیره)</text>
+
+              <path d="M 274 69 L 214 69" stroke="#4a4fa8" stroke-width="1.8" stroke-dasharray="4,2"
+                marker-end="url(#arr-p)" />
+              <path
+                d="M 510 60 L 486 60 Q 478 60, 478 52 L 478 6 Q 478 -2, 470 -2 L 250 -2 Q 242 -2, 242 6 L 242 52 Q 242 60, 234 60 L 214 60"
+                stroke="#4a4fa8" stroke-width="1.8" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-p)" />
+            </svg>
+            <div class="diagram-caption">مکانیزم اسنپ‌شات هوشمند: آدرس‌دهی مستقیم اشاره‌گر به کامیت دارای کپی فیزیکی
+              (بدون زنجیره اشاره‌گر)</div>
+          </div>
+        </div>
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-3"><span class="sec-num">۴-۳</span> موجودیت‌های پایه و ارجاعات</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 22%;">موجودیت / بخش</th>
+                <th>توضیحات و فیلدهای اصلی</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-mono">TrackedFile</td>
+                <td>نماینده هر فایل ردیابی‌شده در کامیت شامل: مسیر نسبی از ریشه Working Area (کلید <code>AVLTree</code>)،
+                  هش محتوا (<code>hash</code> برای تشخیص تغییر در <code>add</code>، <code>status</code> و <code>merge</code>)
+                  و منبع محتوا — کپی فیزیکی در <code>files/</code> همین کامیت یا اشاره‌گر (<code>sourceCommitId</code>)
+                  به مسیر <code>commits/&lt;sourceCommitId&gt;/files/</code>. فهرست فایل‌های هر کامیت با <code>AVLTree</code>
+                  مدیریت می‌شود.
+                </td>
+              </tr>
+              <tr>
+                <td class="td-mono">Commit</td>
+                <td>شناسه کامیت (<code>hash</code>)، اشاره‌گر به کامیت قبلی (<code>parentHash</code>؛ در اولین کامیت
+                  مخزن خالی)، نام و ایمیل نویسنده (<code>author</code>)، زمان ثبت (<code>timestamp</code> به
+                  میلی‌ثانیه) و پیام کامیت (<code>message</code>).</td>
+              </tr>
+              <tr>
+                <td class="td-mono">RefTable</td>
+                <td>پیاده‌سازی با <code>MyHashMap&lt;String, String&gt;</code> با کلید نام شاخه و مقدار هش آخرین کامیت
+                  آن؛ با هر کامیت روی دیسک به‌روزرسانی می‌شود.</td>
+              </tr>
+              <tr>
+                <td><strong>وضعیت <code>HEAD</code></strong></td>
+                <td>ارجاع به شاخه فعال (مانند <code>ref: main</code>) در حالت عادی، یا مستقیماً هش کامیت در حالت
+                  Detached HEAD.</td>
+              </tr>
+              <tr>
+                <td class="td-mono">StagingArea</td>
+                <td>فهرست ورودی‌های ناحیه انتظار شامل مسیر، نوع تغییر (<code>ADDED</code>، <code>MODIFIED</code> یا
+                  <code>DELETED</code>) و هش محتوا؛ مدیریت‌شده با <code>AVLTree</code> بر اساس مسیر فایل.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-4"><span class="sec-num">۴-۴</span> الگوریتم هشینگ (<code>Hasher</code>)</h2>
+          <p>تشخیص تغییر محتوای فایل‌ها و تولید شناسه یکتای ۴۰ کاراکتری کامیت‌ها منحصراً توسط ماژول
+            <code>Hasher</code> در پکیج <code>algorithms</code> و با الگوریتم <strong>SHA-1</strong> انجام می‌شود
+            (استفاده از پیاده‌سازی استاندارد SHA-1 زبان فقط داخل این کلاس مجاز است):
+          </p>
+          <ul class="git-list">
+            <li><strong>فرمت ورودی هش:</strong> ترکیب سرآیند (<code>Header = type + " " + size + "\0"</code>) و محتوای
+              بایتی؛ مقدار <code>type</code> برای فایل <code>blob</code> و برای کامیت <code>commit</code> است.</li>
+            <li><strong>ورودی هش کامیت:</strong> متادیتای کامیت شامل <code>parentHash</code>، فهرست کامل فایل‌های
+              کامیت به صورت جفت‌های (مسیر، هش محتوا) مرتب‌شده بر اساس مسیر، <code>author</code>،
+              <code>timestamp</code> و <code>message</code>.
+            </li>
+            <li><strong>عدم افزونگی:</strong> پیش از کپی هر فایل در کامیت جدید، هش محتوای آن با کامیت قبلی مقایسه
+              می‌شود و در صورت یکسانی، تنها اشاره‌گر ثبت می‌گردد. همچنین در <code>git add</code> اگر هش فایل با نسخه
+              آخرین کامیت برابر باشد، stage نمی‌شود (و ورودی قبلی آن در staging در صورت وجود حذف می‌شود).</li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch5">
+        <div class="chapter-banner b-blue">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۵</div>
+            <h1>فصل پنجم: راهنمای دستورات پایه و همگام‌سازی</h1>
+          </div>
+          <span class="ch-branch-pill">cli: core &amp; remote</span>
+        </div>
+
+        <div class="callout callout-blue">
+          <div class="callout-title">⌨️ قواعد کلی محیط خط فرمان تعاملی (Interactive CLI)</div>
+          <strong>اجرای برنامه:</strong> مسیر یک پوشه به عنوان آرگومان ورودی دریافت می‌شود (در نبود آرگومان، پوشه جاری)
+          که ریشه Working Area است. ایجاد، ویرایش و حذف فایل‌ها توسط کاربر از طریق File Explorer یا ویرایشگر سیستم‌عامل
+          در این پوشه انجام می‌شود.<br />
+          <strong>نحو و مسیرها:</strong> تمامی دستورات کنترل نسخه در بخش پایه با پیشوند <code>git</code> وارد می‌شوند
+          (دستورات مدیریت فایل بدون پیشوند جزو بخش امتیازی ۹ هستند). ورودی‌های دارای فاصله داخل <code>""</code> قرار
+          می‌گیرند. تمام مسیرها به صورت نسبی از ریشه Working Area تفسیر و ذخیره می‌شوند (بخش ۱-۳، فرض ۸).<br />
+          <strong>دستورات عمومی و پیش‌شرط‌ها:</strong> <code>help</code> (نمایش فهرست و نحو دستورات) و <code>exit</code>
+          (خروج از برنامه). تمامی دستورات <code>git</code> به جز <code>init</code> و <code>clone</code> پیش از
+          راه‌اندازی مخزن با خطای مناسب متوقف می‌شوند. دستور ناشناخته یا نحو نامعتبر صرفاً با پیام خطای مناسب پاسخ داده می‌شود (راهنمای کلی دستورات از طریق دستور
+          <code>help</code> در دسترس است).
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-1"><span class="sec-num">۵-۱</span> راه‌اندازی و پیکربندی مخزن
+            (<code>init</code>, <code>register</code>)</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 14%;">دستور</th>
+                <th style="width: 28%;">فرمت ورودی</th>
+                <th>شرح عملکرد</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>init</strong></td>
+                <td class="td-mono">git init</td>
+                <td>ایجاد پوشه <code>.mygit</code> و زیرپوشه‌های <code>staging</code>، <code>commits</code> و
+                  <code>refs/heads</code>، تنظیم <code>HEAD</code> روی <code>main</code> و مقداردهی اولیه
+                  <code>BranchTree</code> و <code>RefTable</code>. کامیت اولیه‌ای ساخته نمی‌شود. اجرای دوباره روی مخزن
+                  موجود با خطا متوقف می‌شود.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>register</strong></td>
+                <td class="td-mono">git register &lt;name&gt; &lt;email&gt;</td>
+                <td>ذخیره نام و ایمیل کاربر در فایل <code>config</code> برای درج به عنوان <code>author</code> در
+                  کامیت‌ها. نام دارای فاصله داخل <code>""</code> نوشته می‌شود و ایمیل باید شامل <code>@</code> باشد.
+                  اجرای <code>commit</code> پیش از <code>register</code> با خطا متوقف می‌شود.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="sec-title page-break" id="s5-2"><span class="sec-num">۵-۲</span> رهگیری تغییرات و ثبت اسنپ‌شات
+          (<code>add, rm, ls-files, status, commit, restore</code>)</h2>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git add</span> <span class="arg">&lt;path | .&gt;</span></span>
+            <span class="badge badge-green">Staging</span>
+          </div>
+          <div class="cmd-body">
+            برای هر فایل در مسیر داده‌شده (فایل، پوشه به صورت بازگشتی یا <code>.</code> برای کل Working Area)، هش محاسبه
+            شده و در صورت تفاوت با آخرین کامیت، فایل در پوشه <code>staging</code> کپی و ورودی آن (<code>ADDED</code> یا
+            <code>MODIFIED</code>) در <code>AVLTree</code> ناحیه انتظار ثبت یا به‌روزرسانی می‌شود. فایل‌های
+            ردیابی‌شده‌ای که در آن مسیر حذف شده‌اند، با نوع <code>DELETED</code> ثبت می‌شوند.
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git rm</span> <span class="arg">&lt;file_path&gt;</span></span>
+            <span class="badge badge-red">Delete</span>
+          </div>
+          <div class="cmd-body">
+            حذف فیزیکی فایل از Working Area و ثبت حذف آن (<code>DELETED</code>) در staging. اگر فایل فقط در staging باشد
+            (فایل جدید)، صرفاً از staging و Working Area حذف می‌شود. اجرا روی فایلی که نه در آخرین کامیت و نه در staging
+            باشد، با خطا متوقف می‌شود.
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git ls-files</span></span>
+            <span class="badge badge-blue">Tracked</span>
+          </div>
+          <div class="cmd-body">
+            نمایش فهرست فایل‌های تحت رهگیری شامل فایل‌های آخرین کامیت شاخه فعلی به همراه فایل‌های <code>staged</code>
+            (بدون فایل‌هایی که حذفشان <code>stage</code> شده است).
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git status</span></span>
+            <span class="badge badge-blue">Inspect</span>
+          </div>
+          <div class="cmd-body">
+            نمایش نام شاخه فعلی (یا شناسه کامیت در Detached HEAD) و وضعیت ادغام نیمه‌کاره، همراه با مقایسه سه‌جانبه
+            Working Area، <code>AVLTree</code> ناحیه <code>staging</code> و آخرین کامیت (<code>HEAD</code>) در چهار دسته:
+            <ul>
+              <li><strong>Staged (آماده کامیت):</strong> تمام ورودی‌های <code>AVLTree</code> ناحیه <code>staging</code>
+                با نوع <code>new</code>، <code>modified</code> یا <code>deleted</code>.</li>
+              <li><strong>Modified (تغییریافته ولی stage نشده):</strong> فایل‌های Working Area با هش متفاوت از نسخه
+                مرجع (نسخه <code>staged</code> در صورت وجود، وگرنه آخرین کامیت؛ فایل ویرایش‌شده پس از <code>add</code>
+                هم‌زمان در <code>Staged</code> و <code>Modified</code> می‌آید).</li>
+              <li><strong>Deleted (حذف‌شده ولی stage نشده):</strong> فایل‌های موجود در نسخه مرجع (<code>staging</code>
+                غیرحذفی یا آخرین کامیت) که از Working Area حذف شده‌اند.</li>
+              <li><strong>Untracked (خارج از رهگیری):</strong> فایل‌های جدید در Working Area (به‌جز <code>.mygit</code>)
+                که نه در آخرین کامیت و نه در <code>staging</code> ثبت شده‌اند.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">-m
+                "&lt;message&gt;"</span></span>
+            <span class="badge badge-green">Snapshot</span>
+          </div>
+          <div class="cmd-body">
+            بررسی خالی نبودن <code>staging</code>، ثبت مشخصات کاربر، نبودن در Detached HEAD و نبود ادغام نیمه‌کاره؛ سپس
+            تولید شناسه یکتا و ایجاد <code>.mygit/commits/&lt;commit_id&gt;/</code> با کپی فایل‌های تغییریافته در
+            <code>files/</code>، ثبت اشاره‌گر برای فایل‌های بدون تغییر و حذف فایل‌های <code>DELETED</code> از فهرست. در
+            پایان، شیء کامیت در <code>BST</code> سراسری ثبت و ارجاع آن به انتهای لیست پیوندی دوطرفه
+            (<code>MyLinkedList</code>) شاخه فعال در <code>BranchTree</code> افزوده می‌شود، <code>RefTable</code> و فایل
+            شاخه به‌روزرسانی و <code>staging</code> تخلیه می‌گردد.
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git restore</span> <span class="arg">[--staged]
+                &lt;file_path&gt;</span></span>
+            <span class="badge badge-amber">Revert Local</span>
+          </div>
+          <div class="cmd-body">
+            <ul>
+              <li><strong>بدون گزینه:</strong> لغو تغییرات محلی فایل در Working Area؛ در صورت وجود در staging به نسخه
+                staged و در غیر این صورت به نسخه آخرین کامیت شاخه فعلی بازگردانده می‌شود.</li>
+              <li><strong>با <code>--staged</code>:</strong> خارج کردن فایل از staging (حذف از <code>AVLTree</code> و
+                پوشه staging) بدون تغییر محتوای فایل در Working Area.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-3"><span class="sec-num">۵-۳</span> پیمایش تاریخچه و جستجوی پایه
+            (<code>log, show, search</code>)</h2>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git log</span></span><span
+                class="badge badge-blue">Doubly LinkedList</span></div>
+            <div class="cmd-body">نمایش تاریخچه کامیت‌های قابل دسترس از جدیدترین به قدیمی‌ترین (شناسه، نویسنده، زمان و
+              پیام)؛ در صورت نبود هیچ کامیتی در مخزن، پیام <code>No commits yet</code> چاپ می‌شود.
+              <ul>
+                <li><strong>حالت عادی (روی شاخه):</strong> پیمایش لیست پیوندی دوطرفه (<code>MyLinkedList</code>) شاخه
+                  فعال از انتها به ابتدا؛ پس از رسیدن به ابتدای لیست، با استفاده از <code>forkCommitId</code> به گره
+                  متناظر در لیست شاخه والد در <code>BranchTree</code> پرش شده و پیمایش تا اولین کامیت مخزن ادامه می‌یابد
+                  (بدون تکرار کامیت‌های مشترک). اگر شاخه والد کامیت اختصاصی نداشته باشد (لیست آن خالی باشد)، حرکت به سمت
+                  والدهای بالاتر در <code>BranchTree</code> ادامه می‌یابد تا شاخه حاوی <code>forkCommitId</code> پیدا شود.</li>
+                <li><strong>حالت <code>Detached HEAD</code>:</strong> پیمایش مستقیماً از کامیت فعلی با دنبال کردن زنجیره
+                  <code>parentHash</code> و بازیابی هر کامیت از <code>BST</code> تا رسیدن به اولین کامیت مخزن
+                  (<code>parentHash</code> خالی) انجام می‌شود.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git show</span> <span
+                  class="arg">&lt;commit_id&gt;</span></span><span class="badge badge-blue">BST Lookup</span></div>
+            <div class="cmd-body">بازیابی سریع کامیت از <code>BST</code> و نمایش متادیتای کامل به همراه فهرست فایل‌های
+              تغییریافته در آن کامیت (فایل‌های کپی‌شده در خود کامیت و فایل‌های حذف‌شده نسبت به والد). شناسه نامعتبر با
+              خطا متوقف می‌شود.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git search</span> <span
+                  class="arg">"&lt;keyword&gt;"</span></span><span class="badge badge-purple">BST + Max-Heap</span>
+            </div>
+            <div class="cmd-body">پیمایش سراسری درخت <code>BST</code> مخزن برای جستجوی عبارت ورودی در پیام تمام کامیت‌ها
+              (بدون تکرار)، امتیازدهی بر اساس تعداد تکرار کلمه کلیدی و مرتب‌سازی نتایج با <code>MyPriorityQueue</code>
+              (Max-Heap) از مرتبط‌ترین به کم‌ارتباط‌ترین (در امتیاز برابر، جدیدترین به قدیمی‌ترین). <em>(نکته: جستجوی
+                پیشوندی فوق‌سریع با <code>MyTrie</code> جزو بخش‌های امتیازی است.)</em></div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-4"><span class="sec-num">۵-۴</span> همگام‌سازی با مخزن ریموت پایه
+            (<code>remote, clone, push, pull</code>)</h2>
+          <p>در بخش پایه، یک پوشه محلی روی سیستم‌فایل به عنوان شبیه‌ساز مخزن Remote در نظر گرفته می‌شود:</p>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git remote</span> <span
+                  class="arg">&lt;remote_path&gt;</span></span><span class="badge badge-blue">Config</span></div>
+            <div class="cmd-body">ثبت مسیر پوشه ریموت در فایل <code>config</code>. اگر پوشه مقصد وجود نداشته باشد یا
+              خالی باشد، ساختار مخزن ریموت (فقط پوشه <code>.mygit</code> بدون Working Area) در اولین <code>push</code>
+              ساخته می‌شود. اجرای <code>push</code> یا <code>pull</code> بدون ثبت ریموت با خطا متوقف می‌شود.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git clone</span> <span
+                  class="arg">&lt;remote_path&gt; &lt;local_path&gt;</span></span><span
+                class="badge badge-green">Clone</span></div>
+            <div class="cmd-body">کپی کامل مخزن مبدأ به مسیر مقصد (که نباید وجود داشته باشد یا باید خالی باشد)، ثبت آدرس
+              مبدأ به عنوان <code>remote</code>، بارگذاری فایل‌های آخرین کامیت شاخه <code>main</code> در Working Area و
+              انتقال محیط CLI به مخزن جدید.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git push</span> <span
+                  class="arg">&lt;branch_name&gt;</span></span><span class="badge badge-purple">Sync Out</span></div>
+            <div class="cmd-body">یافتن کامیت‌های جدید با پیمایش <code>parentHash</code> از آخرین کامیت شاخه محلی به عقب
+              تا رسیدن به کامیتی موجود در <code>BST</code> ریموت (یا کامیت اول)، کپی همگی آن‌ها به <code>commits/</code>
+              ریموت (برای جلوگیری از اشاره‌گر نامعتبر) و به‌روزرسانی <code>refs/heads/&lt;branch_name&gt;</code> در
+              ریموت. اگر آخرین کامیت شاخه در ریموت در تاریخچه محلی وجود نداشته باشد، <code>push</code> با خطا رد می‌شود.
+            </div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git pull</span> <span
+                  class="arg">&lt;branch_name&gt;</span></span><span class="badge badge-green">Sync In</span></div>
+            <div class="cmd-body">دریافت کامیت‌های جدید شاخه از ریموت، ثبت آن‌ها در <code>BST</code> محلی و افزودن ارجاع
+              آن‌ها به لیست پیوندی دوطرفه (<code>MyLinkedList</code>) شاخه متناظر در <code>BranchTree</code> (در صورت
+              نبود شاخه در مخزن محلی، ساخته می‌شود). اگر شاخه دریافت‌شده همان شاخه فعال (<code>HEAD</code>) باشد،
+              فایل‌های Working Area نیز به‌روزرسانی می‌شوند. <strong>پیش‌شرط‌ها:</strong> تمیز بودن کامل Working Area و
+              <code>staging</code> (نبود هیچ فایل <code>Staged</code>، <code>Modified</code>، <code>Deleted</code> یا
+              <code>Untracked</code>) و نداشتن کامیت ارسال‌نشده در شاخه محلی.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch6">
+        <div class="chapter-banner b-purple">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۶</div>
+            <h1>فصل ششم: شاخه‌بندی، ادغام و بازگردانی</h1>
+          </div>
+          <span class="ch-branch-pill">branch: feature → main</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s6-1"><span class="sec-num">۶-۱</span> مدیریت شاخه‌ها و جابه‌جایی
+            (<code>branch</code>, <code>checkout</code>)</h2>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git branch</span> <span
+                  class="arg">[&lt;branch_name&gt;]</span></span><span class="badge badge-purple">BranchTree</span>
+            </div>
+            <div class="cmd-body">
+              <ul>
+                <li>ایجاد گره جدید در <code>BranchTree</code> به عنوان فرزند شاخه فعال (با تنظیم
+                  <code>forkCommitId</code> برابر آخرین کامیت شاخه فعال و یک لیست پیوندی دوطرفه خالی) و ایجاد فایل
+                  <code>.mygit/refs/heads/&lt;branch_name&gt;</code> با اشاره به آخرین کامیت شاخه فعال (فایل
+                  <code>HEAD</code> تغییر نمی‌کند و برای جابه‌جایی باید <code>checkout</code> اجرا شود).
+                </li>
+                <li>اجرای دستور <code>git branch</code> بدون ورودی، فهرست تمام شاخه‌های موجود در <code>BranchTree</code>
+                  را نمایش داده و شاخه فعال را با <code>*</code> مشخص می‌کند (نمایش گرافیکی و درختی شاخه‌ها در کنسول جزو
+                  بخش امتیازی ۱۰ است).</li>
+                <li><strong>اعتبارسنجی:</strong> نام شاخه فقط شامل حروف انگلیسی، ارقام، <code>-</code> و <code>_</code>
+                  است؛ نام تکراری مجاز نیست و ساخت شاخه در Detached HEAD یا پیش از اولین کامیت با خطا متوقف می‌شود.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git checkout</span> <span
+                  class="arg">&lt;branch_name | commit_id&gt;</span></span><span class="badge badge-blue">Switch</span>
+            </div>
+            <div class="cmd-body">
+              <ul>
+                <li><strong>پیش‌شرط‌ها:</strong> تمیز بودن کامل Working Area و staging (نبود هیچ فایل
+                  <code>Staged</code>، <code>Modified</code>، <code>Deleted</code> یا <code>Untracked</code>) و نبود
+                  ادغام نیمه‌کاره.
+                </li>
+                <li>حذف فایل‌های ردیابی‌شده کامیت فعلی از Working Area و بارگذاری کامل فایل‌های کامیت مقصد (کپی‌شده و
+                  اشاره‌گرها). پوشه‌های خالی‌شده حذف می‌شوند.</li>
+                <li>به‌روزرسانی فایل <code>HEAD</code> به نام شاخه مقصد (یا شناسه کامیت در حالت Detached HEAD).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec-title page-break" id="s6-2"><span class="sec-num">۶-۲</span> مکانیزم ادغام پایه
+          (<code>merge</code>) و درخواست ادغام (<code>pull-request</code>)</h2>
+        <p>در بخش پایه، ادغام به روش فشرده‌سازی (<strong>Squash Merge</strong>) و به صورت یک کامیت جدید تک‌والدی روی
+          شاخه مقصد انجام می‌شود:</p>
+
+        
+        <div class="diagram-card" style="padding:10px 14px;margin:10px 0 12px 0;">
+          <svg viewBox="0 0 720 144" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4fa8" />
+              </marker>
+            </defs>
+            <line x1="70" y1="46" x2="620" y2="46" stroke="#1e4b94" stroke-width="3.5" />
+            <path d="M 190 46 C 235 46, 235 106, 285 106 L 450 106" stroke="#26719f" stroke-width="3.5" fill="none" />
+            <path d="M 450 106 C 510 106, 530 62, 576 50" stroke="#4a4fa8" stroke-width="2.2" stroke-dasharray="5,4"
+              fill="none" marker-end="url(#arr-m)" />
+
+            <circle cx="85" cy="46" r="10" fill="#ffffff" stroke="#1e4b94" stroke-width="3.5" />
+            <circle cx="190" cy="46" r="13" fill="#fff4dc" stroke="#b45309" stroke-width="3.5" />
+            <circle cx="370" cy="46" r="10" fill="#ffffff" stroke="#1e4b94" stroke-width="3.5" />
+            <circle cx="590" cy="46" r="13" fill="#4a4fa8" stroke="#ffffff" stroke-width="3" />
+
+            <circle cx="315" cy="106" r="10" fill="#ffffff" stroke="#26719f" stroke-width="3.5" />
+            <circle cx="445" cy="106" r="10" fill="#e6f1f8" stroke="#26719f" stroke-width="3.5" />
+
+            <text x="85" y="25" fill="#4f5d78" font-family="JetBrains Mono" font-size="9" text-anchor="middle">C0</text>
+            <text x="190" y="22" fill="#b45309" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">LCA (Base)</text>
+            <text x="370" y="25" fill="#1e4b94" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">main (Target)</text>
+            <text x="590" y="22" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">Squash Commit</text>
+            <text x="590" y="76" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+              text-anchor="middle">تک‌والدی (parent = Target)</text>
+
+            <text x="315" y="132" fill="#4f5d78" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">F1</text>
+            <text x="445" y="132" fill="#26719f" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">feature (Source)</text>
+          </svg>
+          <div class="diagram-caption">فرآیند مقایسه سه‌طرفه با کامیت پایه (LCA) و ثبت کامیت ادغام تک‌والدی (Squash
+            Merge) روی شاخه مقصد</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git merge</span> <span
+                class="arg">&lt;source_branch&gt;</span></span><span class="badge badge-purple">3-Way Squash</span>
+          </div>
+          <div class="cmd-body">
+            <ul>
+              <li><strong>پیش‌شرط‌ها:</strong> تمیز بودن کامل Working Area و <code>staging</code> (نبود هیچ فایل
+                <code>Staged</code>، <code>Modified</code>، <code>Deleted</code> یا <code>Untracked</code>)، نبودن در
+                Detached HEAD، نبود ادغام نیمه‌کاره و متفاوت بودن شاخه مبدأ با شاخه فعلی.
+              </li>
+              <li><strong>یافتن جد مشترک (LCA):</strong> یافتن کامیت پایه با الگوریتم بخش ۷-۱ (پیمایش
+                <code>parentHash</code> و <code>MyHashMap</code>). اگر کامیت پایه همان آخرین کامیت شاخه مبدأ باشد، پیام
+                <code>Already up to date</code> نمایش داده شده و عملیات پایان می‌یابد.
+              </li>
+              <li><strong>مقایسه سه‌طرفه فایل‌ها (دومرحله‌ای با حفظ <code>baseHash</code>):</strong> ابتدا تغییرات شاخه
+                مبدأ نسبت به کامیت پایه (<code>LCA</code>) استخراج شده و سپس خروجی آن با شاخه مقصد (<code>HEAD</code>)
+                مقایسه می‌شود:
+                <ul>
+                  <li><strong>مرحله اول (استخراج تغییرات مبدأ نسبت به <code>LCA</code>):</strong> با مقایسه
+                    <code>AVLTree</code> شاخه مبدأ با <code>LCA</code>، تنها فایل‌های اضافه‌شده (<code>ADDED</code>)،
+                    ویرایش‌شده (<code>MODIFIED</code>) یا حذف‌شده (<code>DELETED</code>) به همراه هش پایه
+                    (<code>baseHash</code> در <code>LCA</code>؛ برای <code>ADDED</code> خالی) و <code>sourceHash</code>
+                    استخراج می‌شوند (فایل‌های بدون تغییر در مبدأ، خودکار نسخه شاخه مقصد را حفظ می‌کنند).</li>
+                  <li><strong>مرحله دوم (مقایسه خروجی با شاخه مقصد):</strong> برای هر مورد استخراج‌شده، وضعیت آن در
+                    <code>AVLTree</code> شاخه مقصد بررسی می‌شود: اگر مقصد نسبت به <code>baseHash</code> دست نخورده باشد
+                    (نبود فایل برای <code>ADDED</code> یا برابری هش مقصد با <code>baseHash</code> برای
+                    <code>MODIFIED</code>/<code>DELETED</code>)، تغییر مبدأ بدون تعارض اعمال می‌شود؛ اگر مقصد دقیقاً به
+                    همان نتیجه رسیده باشد (برابری هش مقصد با <code>sourceHash</code> یا نبود فایل در هر دو برای
+                    <code>DELETED</code>)، بدون تعارض همان نتیجه حفظ می‌شود؛ در غیر این صورت، تعارض (Conflict) اعلام
+                    می‌گردد.</li>
+                </ul>
+              </li>
+              <li><strong>ثبت کامیت ادغام:</strong> در نبود تعارض، تغییرات روی Working Area اعمال و یک کامیت تک‌والدی
+                (با <code>parentHash</code> برابر آخرین کامیت شاخه مقصد) و پیام پیش‌فرض
+                <code>Merge branch '&lt;source&gt;' into '&lt;target&gt;'</code> ثبت می‌شود. فایل‌های اضافه‌شده یا
+                تغییریافته از شاخه مبدأ باید به صورت کپی فیزیکی در <code>files/</code> کامیت ادغام ذخیره شوند (ثبت
+                اشاره‌گر به کامیت‌های شاخه مبدأ مجاز نیست).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git merge</span> <span
+                class="arg">--abort</span></span><span class="badge badge-red">Abort</span></div>
+          <div class="cmd-body">لغو ادغام نیمه‌کاره با بازگرداندن Working Area و staging به آخرین کامیت شاخه مقصد و حذف
+            فایل <code>MERGE_STATE</code>. اجرا بدون ادغام نیمه‌کاره با خطا متوقف می‌شود.</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git pull-request</span></span><span
+              class="badge badge-green">Pull Request</span></div>
+          <div class="cmd-body">
+            مدیریت درخواست‌های ادغام در مخزن ریموت؛ در بخش پایه هم‌زمان <strong>حداکثر یک درخواست با وضعیت
+              <code>OPEN</code></strong> پشتیبانی می‌شود و بررسی تعارض در سمت ریموت انجام نمی‌گیرد:
+            <ul>
+              <li><strong>ثبت درخواست
+                  (<code>git pull-request &lt;source_branch&gt; &lt;target_branch&gt; -m "&lt;title&gt;"</code>):</strong>
+                ایجاد درخواست ادغام با شناسه عددی یکتا و وضعیت <code>OPEN</code> در پوشه <code>pull-requests/</code>
+                مخزن ریموت. <em>پیش‌شرط‌ها:</em> هر دو شاخه باید قبلاً به ریموت <code>push</code> شده و متفاوت باشند،
+                هیچ درخواست <code>OPEN</code> دیگری در ریموت وجود نداشته باشد، و آخرین کامیت شاخه مقصد
+                (<code>target_branch</code>) در تاریخچه (<code>parentHash</code>) شاخه مبدأ
+                (<code>source_branch</code>) قرار داشته باشد (شرط <code>Fast-Forward</code>؛ یعنی پس از انشعاب شاخه
+                مبدأ، کامیت جدیدی روی شاخه مقصد ثبت نشده باشد). در غیر این صورت عملیات با خطا متوقف می‌شود.</li>
+              <li><strong>مشاهده و رد (<code>git pull-request --list</code> و
+                  <code>git pull-request --reject &lt;id&gt;</code>):</strong> نمایش فهرست تمام درخواست‌ها (شناسه،
+                عنوان، شاخه‌ها و وضعیت) و رد درخواست <code>OPEN</code> با تغییر وضعیت آن به <code>REJECTED</code>.</li>
+              <li><strong>پذیرش (<code>git pull-request --accept &lt;id&gt;</code>):</strong> بررسی <code>OPEN</code>
+                بودن درخواست و برقرار ماندن شرط <code>Fast-Forward</code> (وجود آخرین کامیت فعلی
+                <code>target_branch</code> در تاریخچه <code>source_branch</code>). در صورت برقراری شرط، بدون نیاز به
+                بررسی تعارض یا ساخت کامیت جدید، اشاره‌گر <code>refs/heads/&lt;target_branch&gt;</code> در ریموت مستقیماً
+                به آخرین کامیت <code>source_branch</code> منتقل شده و وضعیت درخواست به <code>MERGED</code> تغییر می‌کند.
+                در صورت نقض شرط <code>Fast-Forward</code>، عملیات با خطا متوقف می‌شود (ادغام شاخه‌های واگرا باید در مخزن
+                محلی انجام و سپس <code>push</code> شود).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-block page-break">
+          <h2 class="sec-title" id="s6-3" style="margin-top:0;"><span class="sec-num">۶-۳</span> شناسایی و رفع تعارضات
+            (<code>conflict resolve</code>)</h2>
+          <p>
+            هنگام بروز تعارض در <code>merge</code>، فایل‌های بدون تعارض در Working Area اعمال و stage می‌شوند، ثبت کامیت
+            متوقف شده و <code>DiffEngine</code> برای هر فایل متعارض تمام محتوای دو نسخه را به شکل زیر می‌نویسد:
+          </p>
+
+          <div class="conflict-box">
+            <div class="cf-ours-h">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours</div>
+            <div class="cf-ours-b">(content of the version in the current branch)</div>
+            <div class="cf-sep">=======</div>
+            <div class="cf-theirs-b">(content of the version in the source branch)</div>
+            <div class="cf-theirs-h">&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs</div>
+          </div>
+
+          <p>
+            در تعارض حذف/تغییر، بخش مربوط به نسخه حذف‌شده خالی می‌ماند. وضعیت ادغام در <code>.mygit/MERGE_STATE</code>
+            ذخیره می‌شود تا با بستن برنامه از بین نرود و تا پایان ادغام، دستورات <code>commit</code>،
+            <code>checkout</code>، <code>merge</code> و <code>push</code> مجاز نیستند. پیام خطا همراه با فهرست فایل‌های متعارض نمایش داده
+            شده و کاربر هر فایل را با دستور زیر حل می‌کند:
+          </p>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git conflict resolve</span> <span
+                  class="arg">&lt;file_path&gt; --use &lt;ours | theirs | manual&gt;</span></span><span
+                class="badge badge-amber">Resolve</span></div>
+            <div class="cmd-body">
+              <ul>
+                <li><strong><code>ours</code>:</strong> حفظ نسخه شاخه فعلی (مقصد).</li>
+                <li><strong><code>theirs</code>:</strong> جایگزینی با نسخه شاخه مبدأ.</li>
+                <li><strong><code>manual</code>:</strong> پذیرش نسخه ویرایش‌شده دستی در Working Area؛ در صورت باقی ماندن
+                  هر یک از نشانگرهای تعارض، عملیات با خطا متوقف می‌شود.</li>
+              </ul>
+              <p style="margin-top:8px;margin-bottom:0;">در گزینه‌های <code>ours</code> و <code>theirs</code>، اگر نسخه
+                انتخاب‌شده «حذف‌شده» باشد، فایل از Working Area حذف می‌شود. فایل حل‌شده به صورت خودکار stage می‌شود.
+                اجرای این دستور بدون ادغام نیمه‌کاره یا روی فایل غیرمتعارض با خطا متوقف می‌شود. پس از رفع تعارض آخرین
+                فایل، کامیت ادغام با پیام <code>Merge branch '&lt;source&gt;' into '&lt;target&gt;'</code> خودکار ثبت و
+                فایل <code>MERGE_STATE</code> حذف می‌شود.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s6-4"><span class="sec-num">۶-۴</span> بازگردانی ایمن تاریخچه (<code>revert</code>)
+          </h2>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git revert</span> <span
+                  class="arg">&lt;commit_id&gt;</span></span><span class="badge badge-amber">Safe Undo</span></div>
+            <div class="cmd-body">
+              بدون پاک کردن تاریخچه قبلی، تغییرات کامیت <code>&lt;commit_id&gt;</code> را نسبت به والدش معکوس کرده (حذف
+              فایل‌های اضافه‌شده، بازگردانی فایل‌های تغییریافته به نسخه والد و ایجاد مجدد فایل‌های حذف‌شده) و در قالب یک
+              کامیت جدید با پیام پیش‌فرض <code>Revert "&lt;message&gt;"</code> در انتهای شاخه فعلی ثبت می‌کند.
+              <ul>
+                <li><strong>پیش‌شرط‌ها:</strong> وجود کامیت در تاریخچه شاخه فعلی (اجداد <code>HEAD</code>)، تمیز بودن
+                  کامل Working Area و <code>staging</code> (نبود هیچ فایل <code>Staged</code>، <code>Modified</code>،
+                  <code>Deleted</code> یا <code>Untracked</code>) و نبودن در Detached HEAD.
+                </li>
+                <li><strong>محدودیت و شرط اجرا:</strong> وضعیت وجود و هش هر یک از فایل‌های تغییریافته در
+                  <code>&lt;commit_id&gt;</code> باید در کامیت <code>HEAD</code> دقیقاً یکسان باقی مانده باشد (در
+                  کامیت‌های بعدی دوباره تغییر نکرده باشند)؛ در غیر این صورت عملیات با خطا متوقف می‌شود، زیرا بازگردانی
+                  پایه در سطح کل فایل است و باعث حذف ناخواسته تغییرات بعدی خواهد شد (بخش ۱-۳، فرض ۷). اجرای
+                  <code>revert</code> روی اولین کامیت مخزن (بدون والد) به معنای حذف تمام فایل‌های اضافه‌شده در آن است.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch7">
+        <div class="chapter-banner b-red">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۷</div>
+            <h1>فصل هفتم: الگوریتم‌های کلیدی و مدیریت خطا</h1>
+          </div>
+          <span class="ch-branch-pill">core: lca &amp; exceptions</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s7-1"><span class="sec-num">۷-۱</span> الگوریتم یافتن پایین‌ترین جد مشترک (LCA)</h2>
+          <p>
+            برای اجرای ادغام سه‌طرفه میان دو شاخه، باید پایین‌ترین جد مشترک (Lowest Common Ancestor) آخرین کامیت دو شاخه
+            یافت شود. با توجه به تک‌والدی بودن کامیت‌ها در بخش پایه (بخش ۱-۳، فرض ۶)، تاریخچه یک درخت است و جد مشترک
+            یکتاست:
+          </p>
+          <ul class="git-list">
+            <li><strong>مکانیزم پیمایش:</strong> پیمایش خطی به عقب روی زنجیره <code>parentHash</code> با بازیابی
+              کامیت‌ها از <code>BST</code> (در بخش پایه به دلیل تک‌والدی بودن کامیت‌ها نیازی به صف یا BFS نیست).</li>
+            <li><strong>تشخیص تلاقی:</strong> ابتدا شناسه تمام کامیت‌های مسیر بازگشت از آخرین کامیت شاخه مقصد در جدول هش
+              اختصاصی (<code>MyHashMap</code>) ثبت می‌شود؛ سپس پیمایش از آخرین کامیت شاخه مبدأ به عقب انجام شده و اولین
+              کامیت موجود در جدول هش به عنوان کامیت پایه (Base Commit) انتخاب می‌گردد.</li>
+          </ul>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s7-2"><span class="sec-num">۷-۲</span> سیستم مدیریت خطاها (Custom Exceptions)</h2>
+          <p>
+            تمامی خطاهای منطقی و زمان اجرا باید با استثناهای اختصاصی مدیریت شوند تا برنامه در هیچ شرایطی کرش نکند و پیام
+            راهنمای مناسب به کاربر نمایش دهد. نام‌گذاری و دسته‌بندی کلاس‌ها آزاد است، اما رعایت سه اصل زیر الزامی است:
+          </p>
+          <ul class="git-list">
+            <li><strong>ارث‌بری از کلاس پایه مشترک:</strong> تمامی استثناهای پروژه باید از یک کلاس پایه واحد (مانند
+              <code>VcsException</code>) ارث‌بری کنند تا لایه <code>View</code> آن‌ها را به صورت متمرکز با
+              <code>try/catch</code> مدیریت کند.
+            </li>
+            <li><strong>ممنوعیت پرتاب استثناهای خام زبان:</strong> پرتاب مستقیم استثناهای عمومی زبان برای خطاهای منطقی
+              مجاز نیست. خطاهای سطح سیستم‌عامل و فایل (مانند <code>IOException</code>) باید در لایه <code>Storage</code>
+              دریافت و در قالب استثنای اختصاصی به لایه‌های بالاتر پرتاب شوند.</li>
+            <li><strong>پوشش کامل سناریوهای خطا:</strong> استثناها باید تمامی خطاهای ذکرشده در دستورات (مانند راه‌اندازی
+              نشدن مخزن، خالی بودن staging، نامعتبر بودن نام شاخه یا شناسه کامیت، تغییرات ثبت‌نشده، تعارض ادغام و خطاهای
+              ریموت) را به صورت معنادار پوشش دهند.</li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch8">
+        <div class="chapter-banner b-green">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">۸</div>
+            <h1>فصل هشتم: ویژگی‌های امتیازی (Bonus Features)</h1>
+          </div>
+          <span class="ch-branch-pill">branch: feat/bonus</span>
+        </div>
+
+        <h2 class="sec-title" id="s8-1"><span class="sec-num">۸-۱</span> جدول خلاصه قابلیت‌های امتیازی</h2>
+        <p>پیاده‌سازی هر مورد اختیاری است و نمره مجزا دارد، اما رعایت معماری لایه‌ای و تسلط کامل بر منطق آن الزامی است:
+        </p>
+
+        <table class="gh-table table-bonus multi-page">
+          <thead>
+            <tr>
+              <th style="width: 27%;">ویژگی امتیازی</th>
+              <th>شرح پیاده‌سازی و الزامات فنی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>۱. بستر سرور و API شبکه</strong><br /><span class="badge badge-blue">Server Base</span></td>
+              <td>ارتقای <code>push</code>، <code>pull</code>، <code>clone</code> و <code>pull-request</code> از پوشه
+                محلی به معماری کلاینت-سرور شبکه (Socket یا HTTP API). سرور مخزن‌ها را با آدرس اختصاصی (مانند
+                <code>host:port/&lt;repository_name&gt;</code>) ارائه می‌دهد، <code>git remote</code> این آدرس را
+                می‌پذیرد و مخزن جدید با اولین <code>push</code> روی سرور ساخته می‌شود. مدیریت اتصالات کلاینت‌ها باید با
+                Thread Pool (در جاوا: <code>ExecutorService</code>؛ ایجاد Thread خام مجاز نیست) انجام شود، منابع Socket
+                و فایل‌ها هنگام قطع ارتباط ایمن آزاد شوند و تغییرات هم‌زمان روی هر مخزن با قفل اختصاصی همان مخزن (مانند
+                <code>synchronized</code>) همگام‌سازی گردند.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۲. ادغام و PR با تاریخچه کامل</strong><br /><span class="badge badge-purple">Merge with
+                  History</span></td>
+              <td>ارتقای ادغام از Squash به کامیت ادغام دووالدی (<code>parent_1</code> = آخرین کامیت مقصد،
+                <code>parent_2</code> = آخرین کامیت مبدأ) تا کل زنجیره کامیت‌های شاخه مبدأ از طریق <code>parent_2</code>
+                متصل شده و در <code>log</code> به ترتیب زمان (با <code>MyPriorityQueue</code>) نمایش داده شوند و امکان
+                <code>checkout</code>/<code>reset</code> روی تک‌تک آن‌ها فراهم شود. الگوریتم LCA باید هر دو والد را
+                پیمایش کند و محدودیت فرض ۶ بخش ۱-۳ برطرف می‌شود.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۳. ماشین زمان و بازگردانی</strong><br /><span class="badge badge-amber">reset &amp;
+                  Undo</span></td>
+              <td>پیاده‌سازی <code>git reset &lt;commit_id&gt;</code> در سه سطح <code>--soft</code>،
+                <code>--mixed</code> و <code>--hard</code> (بدون حذف فیزیکی کامیت‌های بعدی) و دستور
+                <code>git reset --undo</code> با پشته اختصاصی (<code>MyStack</code>) برای خنثی‌سازی آخرین عملیات
+                تغییردهنده اشاره‌گر شاخه (<code>commit</code>، <code>merge</code>، <code>revert</code>،
+                <code>reset</code> و <code>pull</code>). در هر عملیات، زوج (نام شاخه، کامیت قبلی) در پشته ذخیره و undo
+                معادل <code>reset --hard</code> به آن است. پشته در <code>.mygit/UNDO_STACK</code> ذخیره می‌شود تا با
+                بستن برنامه از بین نرود.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۴. درخت پیشوندی در جستجو</strong><br /><span class="badge badge-green">MyTrie</span></td>
+              <td>پیاده‌سازی دستی <code>MyTrie</code> در پکیج <code>datastructures</code> و جایگزینی آن با جستجوی ساده
+                برای جستجوی پیشوندی فوق‌سریع (Prefix Search) روی کلمات پیام کامیت‌ها و نام شاخه‌ها.</td>
+            </tr>
+            <tr>
+              <td><strong>۵. هشینگ پیشرفته</strong><br /><span class="badge badge-blue">Merkle / Rolling Hash</span>
+              </td>
+              <td>ارتقای <code>Hasher</code> با درخت مرکل (تقسیم فایل به بلوک‌ها برای به‌روزرسانی <code>O(log n)</code>
+                هش ریشه و تشخیص بلوک‌های متفاوت بدون مقایسه کامل محتوا) و/یا هش غلتان (Rolling Hash) برای
+                Content-Defined Chunking جهت محدود کردن اثر درج/حذف میانی به همان ناحیه. پیاده‌سازی یکی مجاز است.</td>
+            </tr>
+            <tr>
+              <td><strong>۶. موتور تفاضل پیشرفته</strong><br /><span class="badge badge-purple">Extra Diff (LCS)</span>
+              </td>
+              <td>پیاده‌سازی الگوریتم LCS در <code>DiffEngine</code> برای نمایش خط‌به‌خط تفاوت‌ها (<code>+</code> و
+                <code>-</code>) در دستور <code>git diff</code> و ارتقای ادغام به حالت خط‌به‌خط (درج تنها خطوط متعارض بین
+                نشانگرهای تعارض).
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۷. ربات اطلاع‌رسانی</strong><br /><span class="badge badge-green">Notification Bot</span></td>
+              <td>اتصال به ربات پیام‌رسان (تلگرام یا بله) جهت ارسال خودکار اعلان هنگام <code>push</code>، ایجاد
+                <code>pull-request</code> یا تعارض و اجرای دستورات مجاز (مانند <code>status</code>، <code>log</code>،
+                <code>push</code> و <code>pull</code>) فقط برای شناسه‌های کاربری تعریف‌شده در تنظیمات. توکن ربات نباید
+                در کد یا تاریخچه ریپازیتوری قرار گیرد.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۸. دستیار هوشمند</strong><br /><span class="badge badge-amber">Chat API</span></td>
+              <td>اتصال به Chat API برای تحلیل تغییرات staged، تولید هوشمند پیام کامیت (<code>git commit --auto</code>)
+                و راهنمای تعاملی رفع خطاها در کنسول. کلید API نباید در کد یا ریپازیتوری قرار گیرد و باید از متغیر محیطی
+                یا فایل تنظیمات ثبت‌شده در <code>.gitignore</code> خوانده شود (سرویس و نحوه دریافت کلید توسط تیم TA
+                اعلام می‌شود).</td>
+            </tr>
+            <tr>
+              <td><strong>۹. مدیریت فایل در کنسول و درخت فایل</strong><br /><span class="badge badge-blue">File Manager
+                  &amp; FileTree</span></td>
+              <td>افزودن دستورات پایه مدیریت فایل بدون پیشوند <code>git</code> در محیط CLI شامل <code>touch</code>،
+                <code>write [-a]</code>، <code>cat</code>، <code>mkdir</code>، <code>cd</code>، <code>ls</code>،
+                <code>rm [-r]</code> و <code>tree</code> (با منع خروج از ریشه Working Area و نادیده گرفتن
+                <code>.mygit</code>) به همراه پیاده‌سازی ساختار <code>FileTree</code> در پکیج
+                <code>datastructures</code> برای نمایش سلسله‌مراتبی پوشه‌ها و فایل‌ها در دستور <code>tree</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>۱۰. نمایش درختی شاخه‌ها</strong><br /><span class="badge badge-purple">BranchTree
+                  Display</span></td>
+              <td>ارتقای خروجی دستور <code>git branch</code> (بدون ورودی) برای ترسیم گرافیکی و شاخه‌به‌شاخه ساختار درختی
+                <code>BranchTree</code> در کنسول با نمایش سلسله‌مراتب والد-فرزندی شاخه‌ها، نقطه انشعاب و علامت‌گذاری
+                شاخه فعال با <code>*</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="appendix">
+        <div class="chapter-banner b-dark">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">★</div>
+            <h1>پیوست: سناریوی نمونه</h1>
+          </div>
+          <span class="ch-branch-pill">session: init → resolve</span>
+        </div>
+
+        <p>
+          سناریوی زیر نمونه‌ای از یک جلسه کامل کار با برنامه از راه‌اندازی مخزن تا رفع تعارض است (خطوط دارای
+          <code>&gt;</code> ورودی کاربر در برنامه، خطوط دارای <code>#</code> ویرایش فایل توسط کاربر در سیستم‌عامل و بقیه
+          خروجی برنامه‌اند؛ متن دقیق پیام‌ها آزاد است اما اطلاعات باید معادل نمونه باشد و شناسه‌های کامیت برای اختصار
+          کوتاه شده‌اند):
+        </p>
+
+        <div class="terminal-box appendix-term">
+          <div class="terminal-header">
+            <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+            <span class="terminal-title">mygit-cli — interactive session</span>
+          </div>
+          <pre class="terminal-body" style="margin:0;"><span class="tc-prompt">&gt;</span> <span class="tc-cmd">git init</span>
+<span class="tc-out">Initialized empty repository in /home/user/project/.mygit</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git register</span> <span class="tc-str">"Ali Zandian"</span> ali@example.com
+<span class="tc-out">Author set to Ali Zandian &lt;ali@example.com&gt;</span>
+<span class="tc-comment"># [User creates notes.txt with content: "first line"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git status</span>
+<span class="tc-out">On branch main
+Untracked:
+    notes.txt</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> .
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"add notes"</span>
+<span class="tc-out">[main <span class="tc-hash">3f2a9c1</span>] add notes</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git branch</span> feature
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git checkout</span> feature
+<span class="tc-out">Switched to branch 'feature'</span>
+<span class="tc-comment"># [User edits notes.txt to: "changed in feature"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> notes.txt
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"edit notes in feature"</span>
+<span class="tc-out">[feature <span class="tc-hash">a81d0e4</span>] edit notes in feature</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git checkout</span> main
+<span class="tc-out">Switched to branch 'main'</span>
+<span class="tc-comment"># [User edits notes.txt to: "changed in main"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> notes.txt
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"edit notes in main"</span>
+<span class="tc-out">[main <span class="tc-hash">5c7b2f9</span>] edit notes in main</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git merge</span> feature
+<span class="tc-err">CONFLICT: notes.txt</span>
+<span class="tc-out">Merge stopped; resolve conflicts with "git conflict resolve"</span>
+<span class="tc-comment"># [Contents of notes.txt in Working Area:]</span>
+<span class="tc-cmd">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours</span>
+changed in main
+<span class="tc-out">=======</span>
+changed in feature
+<span class="tc-hash">&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git conflict resolve</span> notes.txt --use theirs
+<span class="tc-out">Resolved notes.txt
+[main <span class="tc-hash">9e14b07</span>] Merge branch 'feature' into 'main'</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git log</span>
+<span class="tc-out">commit <span class="tc-hash">9e14b07</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:40
+    Merge branch 'feature' into 'main'
+commit <span class="tc-hash">5c7b2f9</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:38
+    edit notes in main
+commit <span class="tc-hash">3f2a9c1</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:35
+    add notes</span></pre>
+        </div>
+
+        <div class="callout callout-purple" style="margin:10px 0 0 0;padding:10px 14px;">
+          <div class="callout-title">📌 نکته تاریخچه پس از ادغام</div>
+          طبق فرض ۶ بخش ۱-۳، کامیت <code>a81d0e4</code> از شاخه <code>feature</code> در خروجی <code>git log</code> شاخه
+          <code>main</code> دیده نمی‌شود، زیرا ادغام پایه تک‌والدی است؛ نمایش آن جزو بخش امتیازی ادغام با حفظ تاریخچه
+          است.
+        </div>
+      </section>
+
+    
+    </main>
+    <aside class="rail" id="rail" aria-label="گراف فصل‌ها"></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="sf-inner">
+      <div class="sf-graph" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="sf-line"><code>git log -1</code> — نسخه وب سند پروژه گیت، درس ساختمان داده، دانشگاه اصفهان</p>
+      <p class="sf-links">
+        <a href="spec.html">نسخه A4 قابل چاپ</a>
+        <span aria-hidden="true">•</span>
+        <a href="project-git-spec.pdf" download>دانلود PDF</a>
+        <span aria-hidden="true">•</span>
+        <a href="#top">بازگشت به بالا</a>
+      </p>
+      <p class="sf-credit">designed by <strong>Ali Zandian</strong> &amp; <strong>Amirhossein Karimi</strong></p>
+      <p class="sf-build">built from <code>spec.html</code> · 2026-11-26</p>
+    </div>
+  </footer>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <strong id="drawer-title">git log --graph</strong>
+        <button class="drawer-close" type="button" data-close aria-label="بستن">✕</button>
+      </div>
+      <nav class="drawer-list" id="drawer-list"></nav>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/site.js" defer></script>
+  <script src="assets/player.js" defer></script>
+</body>
+
+</html>
