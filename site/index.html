@@ -309,6 +309,7 @@
             </a>
             <ul class="toc-sublist">
               <li><a href="#s8-1">۸-۱. جدول خلاصه قابلیت‌های امتیازی (۱۰ مورد)</a></li>
+              <li><a href="#s8-2">۸-۲. راهنمای دستیار هوشمند و کامیت صوتی</a></li>
             </ul>
           </div>
 
@@ -1595,7 +1596,16 @@
                 می‌پذیرد و مخزن جدید با اولین <code>push</code> روی سرور ساخته می‌شود. مدیریت اتصالات کلاینت‌ها باید با
                 Thread Pool (در جاوا: <code>ExecutorService</code>؛ ایجاد Thread خام مجاز نیست) انجام شود، منابع Socket
                 و فایل‌ها هنگام قطع ارتباط ایمن آزاد شوند و تغییرات هم‌زمان روی هر مخزن با قفل اختصاصی همان مخزن (مانند
-                <code>synchronized</code>) همگام‌سازی گردند.
+                <code>synchronized</code>) همگام‌سازی گردند. در سایر زبان‌ها معادل Thread Pool همان زبان مجاز است (مانند
+                <code>ThreadPoolExecutor</code> در پایتون). آدرسی که به شکل <code>host:port/&lt;repository_name&gt;</code>
+                باشد (با <code>port</code> عددی) آدرس شبکه است و هر آدرس دیگر مانند بخش پایه مسیر پوشه محلی در نظر گرفته
+                می‌شود؛ بنابراین مسیرهای ویندوزی مانند <code>C:\repo</code> با آدرس شبکه اشتباه نمی‌شوند. نحوه اجرای سرور
+                آزاد است (برنامه جداگانه یا حالت اجرای جداگانه همان برنامه)، اما پورت و پوشه نگهداری مخزن‌ها روی سرور باید
+                قابل تنظیم باشد. پروتکل ارتباطی آزاد است، اما هر درخواست باید نام مخزن، نوع عملیات و داده‌های لازم را داشته
+                باشد و هر پاسخ با <code>OK</code> یا <code>ERROR &lt;message&gt;</code> شروع شود. قوانین و پیش‌شرط‌های
+                <code>push</code>، <code>pull</code>، <code>clone</code> و <code>pull-request</code> همان قوانین بخش پایه
+                است و فقط محل مخزن ریموت تغییر می‌کند. احراز هویت در این بخش الزامی نیست. اگر سرور در دسترس نباشد، اتصال
+                قطع شود یا مخزن وجود نداشته باشد، کلاینت پیام خطای روشن نمایش می‌دهد و برنامه متوقف نمی‌شود.
               </td>
             </tr>
             <tr>
@@ -1603,9 +1613,15 @@
                   History</span></td>
               <td>ارتقای ادغام از Squash به کامیت ادغام دووالدی (<code>parent_1</code> = آخرین کامیت مقصد،
                 <code>parent_2</code> = آخرین کامیت مبدأ) تا کل زنجیره کامیت‌های شاخه مبدأ از طریق <code>parent_2</code>
-                متصل شده و در <code>log</code> به ترتیب زمان (با <code>MyPriorityQueue</code>) نمایش داده شوند و امکان
-                <code>checkout</code>/<code>reset</code> روی تک‌تک آن‌ها فراهم شود. الگوریتم LCA باید هر دو والد را
-                پیمایش کند و محدودیت فرض ۶ بخش ۱-۳ برطرف می‌شود.
+                به تاریخچه مقصد متصل شود. کامیت ادغام مانند قبل به انتهای لیست پیوندی شاخه مقصد اضافه می‌شود، اما
+                کامیت‌های شاخه مبدأ فقط در لیست شاخه خودشان باقی می‌مانند. به همین دلیل در این حالت <code>log</code>
+                به‌جای پیمایش لیست پیوندی دوطرفه، از <code>HEAD</code> شروع می‌کند و والدهای هر کامیت
+                (<code>parent_1</code> و <code>parent_2</code>) را با <code>MyPriorityQueue</code> (Max-Heap بر اساس
+                زمان ثبت) پیمایش می‌کند. به این ترتیب همه کامیت‌ها از جدیدترین به قدیمی‌ترین نمایش داده می‌شوند و شناسه
+                کامیت‌های دیده‌شده در <code>MyHashMap</code> ثبت می‌شود تا هیچ کامیتی دو بار نمایش داده نشود. الگوریتم
+                LCA باید هر دو والد را پیمایش کند و محدودیت فرض ۶ بخش ۱-۳ برطرف می‌شود. <code>checkout</code> روی هر یک
+                از این کامیت‌ها با همان دستور پایه <code>git checkout &lt;commit_id&gt;</code> انجام می‌شود؛ اما
+                <code>reset</code> روی آن‌ها فقط در صورت پیاده‌سازی بخش امتیازی ۳ امکان‌پذیر است.
               </td>
             </tr>
             <tr>
@@ -1617,27 +1633,65 @@
                 تغییردهنده اشاره‌گر شاخه (<code>commit</code>، <code>merge</code>، <code>revert</code>،
                 <code>reset</code> و <code>pull</code>). در هر عملیات، زوج (نام شاخه، کامیت قبلی) در پشته ذخیره و undo
                 معادل <code>reset --hard</code> به آن است. پشته در <code>.mygit/UNDO_STACK</code> ذخیره می‌شود تا با
-                بستن برنامه از بین نرود.
+                بستن برنامه از بین نرود.<br />
+                <strong>شکل دستور:</strong> <code>git reset [--soft | --mixed | --hard] &lt;commit_id&gt;</code> (پیش‌فرض
+                <code>--mixed</code>). در <code>--soft</code> فقط اشاره‌گر شاخه فعال به کامیت مقصد منتقل می‌شود و تفاوت
+                فایل‌های کامیت قبلی با کامیت مقصد در Staging ثبت می‌شود؛ Working Area تغییر نمی‌کند. در <code>--mixed</code>
+                اشاره‌گر منتقل و Staging خالی می‌شود؛ Working Area تغییر نمی‌کند و تفاوت‌ها به صورت Modified یا Untracked دیده
+                می‌شوند. در <code>--hard</code> اشاره‌گر منتقل و Staging خالی می‌شود و فایل‌های ردیابی‌شده Working Area با
+                فایل‌های کامیت مقصد جایگزین می‌شوند؛ چون تغییرات ذخیره‌نشده از بین می‌روند، پیش از اجرا تأیید کاربر
+                (<code>y/n</code>) گرفته می‌شود.<br />
+                <strong>پیش‌شرط‌ها:</strong> کامیت مقصد باید در تاریخچه شاخه فعال (اجداد <code>HEAD</code>) باشد، <code>HEAD</code>
+                در حالت Detached نباشد، ادغام نیمه‌کاره وجود نداشته باشد و کامیت مقصد قبل از نقطه انشعاب هیچ‌یک از
+                شاخه‌های فرزند شاخه فعال نباشد. کامیت‌های بعد از مقصد فقط از لیست پیوندی شاخه حذف می‌شوند و در
+                <code>BST</code> و پوشه <code>commits/</code> باقی می‌مانند. اگر کامیت‌های حذف‌شده قبلاً push شده باشند،
+                push بعدی طبق قانون بخش پایه رد می‌شود.<br />
+                <strong>undo:</strong> فقط زمانی اجرا می‌شود که شاخه بالای پشته همان شاخه فعال باشد و همان پیش‌شرط‌های
+                <code>reset --hard</code> برقرار باشد. پس از اجرا، عنصر بالای پشته حذف می‌شود و خود undo در پشته ثبت
+                نمی‌شود. پس از undo، لیست پیوندی شاخه از روی <code>parentHash</code> دوباره ساخته می‌شود. اگر شاخه پیش از
+                عملیات کامیتی نداشته است، undo آن عملیات مجاز نیست. هر سطر فایل <code>UNDO_STACK</code> یک عنصر به شکل
+                <code>&lt;branch_name&gt; &lt;commit_id&gt;</code> است و آخرین سطر بالای پشته است.
               </td>
             </tr>
             <tr>
               <td><strong>۴. درخت پیشوندی در جستجو</strong><br /><span class="badge badge-green">MyTrie</span></td>
-              <td>پیاده‌سازی دستی <code>MyTrie</code> در پکیج <code>datastructures</code> و جایگزینی آن با جستجوی ساده
-                برای جستجوی پیشوندی فوق‌سریع (Prefix Search) روی کلمات پیام کامیت‌ها و نام شاخه‌ها.</td>
+              <td>پیاده‌سازی دستی <code>MyTrie</code> در پکیج <code>datastructures</code> و جایگزین کردن جستجوی ساده
+                (پیمایش کامل <code>BST</code>) با آن برای جستجوی پیشوندی فوق‌سریع (Prefix Search) روی کلمات پیام کامیت‌ها
+                و نام شاخه‌ها. دستور این بخش <code>git search --prefix "&lt;prefix&gt;"</code> است و جستجو به حروف کوچک و
+                بزرگ حساس نیست. خروجی دو بخش دارد: شاخه‌هایی که نامشان با پیشوند ورودی شروع می‌شود، و کامیت‌هایی که
+                پیامشان دست‌کم یک کلمه با این پیشوند دارد (همراه شناسه و پیام، بدون تکرار و به ترتیب جدیدترین به
+                قدیمی‌ترین با <code>MyPriorityQueue</code>). <code>MyTrie</code> هنگام راه‌اندازی برنامه از کامیت‌ها و
+                شاخه‌های موجود ساخته می‌شود و با هر <code>commit</code> و <code>branch</code> جدید به‌روز می‌شود. در گره
+                پایان هر کلمه، شناسه کامیت‌های دارای آن کلمه (یا نام شاخه) نگهداری می‌شود. دستور پایه
+                <code>git search "&lt;keyword&gt;"</code> بدون تغییر باقی می‌ماند.</td>
             </tr>
             <tr>
               <td><strong>۵. هشینگ پیشرفته</strong><br /><span class="badge badge-blue">Merkle / Rolling Hash</span>
               </td>
               <td>ارتقای <code>Hasher</code> با درخت مرکل (تقسیم فایل به بلوک‌ها برای به‌روزرسانی <code>O(log n)</code>
                 هش ریشه و تشخیص بلوک‌های متفاوت بدون مقایسه کامل محتوا) و/یا هش غلتان (Rolling Hash) برای
-                Content-Defined Chunking جهت محدود کردن اثر درج/حذف میانی به همان ناحیه. پیاده‌سازی یکی مجاز است.</td>
+                Content-Defined Chunking جهت محدود کردن اثر درج/حذف میانی به همان ناحیه. پیاده‌سازی یکی کافی است. هش
+                اصلی فایل‌ها (<code>SHA-1</code> بخش ۴-۴) برای شناسه‌ها و مقایسه‌های بخش پایه بدون تغییر باقی می‌ماند و ساختار بلوکی فقط برای
+                تشخیص بلوک‌های متفاوت استفاده می‌شود. خروجی این بخش با دستور <code>git blocks &lt;path&gt;</code> نمایش
+                داده می‌شود: در درخت مرکل، تعداد بلوک‌ها (با اندازه ثابت و قابل تنظیم)، هش ریشه و شماره بلوک‌هایی که نسبت
+                به نسخه همان فایل در آخرین کامیت تغییر کرده‌اند (با مقایسه درخت از ریشه به پایین)؛ و در هش غلتان، مرز
+                (بایت شروع و پایان) و هش هر قطعه (Chunk) و قطعه‌هایی که نسبت به نسخه آخرین کامیت تغییر کرده‌اند. اگر فایل
+                در آخرین کامیت وجود نداشته باشد، همه بلوک‌ها جدید گزارش می‌شوند.</td>
             </tr>
             <tr>
               <td><strong>۶. موتور تفاضل پیشرفته</strong><br /><span class="badge badge-purple">Extra Diff (LCS)</span>
               </td>
               <td>پیاده‌سازی الگوریتم LCS در <code>DiffEngine</code> برای نمایش خط‌به‌خط تفاوت‌ها (<code>+</code> و
                 <code>-</code>) در دستور <code>git diff</code> و ارتقای ادغام به حالت خط‌به‌خط (درج تنها خطوط متعارض بین
-                نشانگرهای تعارض).
+                نشانگرهای تعارض). شکل کلی دستور <code>git diff [--staged] [&lt;path&gt;]</code> است:
+                <code>git diff</code> تغییرات Working Area را نسبت به نسخه همان فایل در Staging (و اگر فایل در Staging
+                نباشد، نسبت به آخرین کامیت) نشان می‌دهد؛ <code>git diff --staged</code> تغییرات Staging را نسبت به آخرین
+                کامیت نشان می‌دهد؛ و ورودی اختیاری <code>&lt;path&gt;</code> خروجی را به یک فایل یا پوشه محدود می‌کند.
+                برای هر فایل تغییرکرده ابتدا یک سطر عنوان شامل مسیر و نوع تغییر (<code>ADDED</code>،
+                <code>MODIFIED</code> یا <code>DELETED</code>) چاپ می‌شود و سپس خطوط به ترتیب فایل می‌آیند: خطوط حذف‌شده با
+                <code>-</code>، خطوط اضافه‌شده با <code>+</code> و خطوط بدون تغییر با فاصله. در فایل جدید همه خطوط با
+                <code>+</code> و در فایل حذف‌شده همه خطوط با <code>-</code> نمایش داده می‌شوند. قبل از اولین کامیت، مقایسه
+                با نسخه خالی انجام می‌شود و در نبود تغییر پیام مناسب نمایش داده می‌شود.
               </td>
             </tr>
             <tr>
@@ -1645,15 +1699,25 @@
               <td>اتصال به ربات پیام‌رسان (تلگرام یا بله) جهت ارسال خودکار اعلان هنگام <code>push</code>، ایجاد
                 <code>pull-request</code> یا تعارض و اجرای دستورات مجاز (مانند <code>status</code>، <code>log</code>،
                 <code>push</code> و <code>pull</code>) فقط برای شناسه‌های کاربری تعریف‌شده در تنظیمات. توکن ربات نباید
-                در کد یا تاریخچه ریپازیتوری قرار گیرد.
+                در کد یا تاریخچه ریپازیتوری قرار گیرد.<br />
+                ربات با روش Long Polling (درخواست دوره‌ای <code>getUpdates</code>) کار می‌کند و به سرور عمومی یا Webhook نیاز
+                ندارد. ربات در پس‌زمینه همان برنامه (در یک Thread از Thread Pool) اجرا می‌شود و دستورات را روی مخزنی اجرا
+                می‌کند که در CLI باز است. دستورات ربات <code>/status</code>، <code>/log</code>،
+                <code>/push &lt;branch_name&gt;</code> و <code>/pull &lt;branch_name&gt;</code> هستند و همان قوانین
+                دستورات پایه را دارند. خروجی هر دستور به صورت متن برای همان کاربر ارسال می‌شود. پیام کاربرانی که در فهرست
+                مجاز نیستند با پیام «دسترسی ندارید» پاسخ داده می‌شود. توکن و شناسه‌های کاربری مجاز از متغیر محیطی یا فایل
+                تنظیمات ثبت‌شده در <code>.gitignore</code> خوانده می‌شوند. API ربات بله با تلگرام سازگار است و فقط آدرس
+                پایه آن متفاوت است (<code>https://tapi.bale.ai</code> به‌جای <code>https://api.telegram.org</code>).
               </td>
             </tr>
             <tr>
               <td><strong>۸. دستیار هوشمند</strong><br /><span class="badge badge-amber">Chat API</span></td>
               <td>اتصال به Chat API برای تحلیل تغییرات staged، تولید هوشمند پیام کامیت (<code>git commit --auto</code>)
-                و راهنمای تعاملی رفع خطاها در کنسول. کلید API نباید در کد یا ریپازیتوری قرار گیرد و باید از متغیر محیطی
-                یا فایل تنظیمات ثبت‌شده در <code>.gitignore</code> خوانده شود (سرویس و نحوه دریافت کلید توسط تیم TA
-                اعلام می‌شود).</td>
+                و راهنمای تعاملی رفع خطاها در کنسول (<code>git explain</code>). سرویس این بخش Groq است. کلید API نباید در
+                کد یا ریپازیتوری قرار گیرد و باید از متغیر محیطی یا فایل تنظیمات ثبت‌شده در <code>.gitignore</code> خوانده
+                شود. قابلیت اختیاری کامیت صوتی (<code>git commit --voice</code>) با ابزار آماده <code>mygit-voice</code> و
+                مدل صوتی Google AI Studio انجام می‌شود. مراحل دریافت کلید، نمونه درخواست و جزئیات کامل در بخش ۸-۲ آمده
+                است.</td>
             </tr>
             <tr>
               <td><strong>۹. مدیریت فایل در کنسول و درخت فایل</strong><br /><span class="badge badge-blue">File Manager
@@ -1662,7 +1726,15 @@
                 <code>write [-a]</code>، <code>cat</code>، <code>mkdir</code>، <code>cd</code>، <code>ls</code>،
                 <code>rm [-r]</code> و <code>tree</code> (با منع خروج از ریشه Working Area و نادیده گرفتن
                 <code>.mygit</code>) به همراه پیاده‌سازی ساختار <code>FileTree</code> در پکیج
-                <code>datastructures</code> برای نمایش سلسله‌مراتبی پوشه‌ها و فایل‌ها در دستور <code>tree</code>.
+                <code>datastructures</code> برای نمایش سلسله‌مراتبی پوشه‌ها و فایل‌ها در دستور <code>tree</code>.<br />
+                <strong>شکل دستورات:</strong> <code>touch &lt;file&gt;</code>، <code>write &lt;file&gt; "&lt;text&gt;"</code>
+                (بازنویسی کامل فایل)، <code>write -a &lt;file&gt; "&lt;text&gt;"</code> (افزودن به انتهای فایل)،
+                <code>cat &lt;file&gt;</code>، <code>mkdir &lt;dir&gt;</code>، <code>cd &lt;dir&gt;</code> (<code>cd ..</code>
+                برای پوشه بالاتر و <code>cd /</code> برای ریشه Working Area)، <code>ls [&lt;dir&gt;]</code>،
+                <code>rm &lt;file&gt;</code>، <code>rm -r &lt;dir&gt;</code> و <code>tree [&lt;dir&gt;]</code>. در
+                <code>write</code>، دنباله <code>\n</code> به خط جدید تبدیل می‌شود. پوشه فعلی CLI در اعلان ورودی (Prompt)
+                نمایش داده می‌شود. مسیرهای ورودی همه دستورات، از جمله دستورات <code>git</code>، نسبت به پوشه فعلی تفسیر و
+                پیش از ذخیره به مسیر نسبی از ریشه Working Area تبدیل می‌شوند.
               </td>
             </tr>
             <tr>
@@ -1672,6 +1744,166 @@
                 <code>BranchTree</code> در کنسول با نمایش سلسله‌مراتب والد-فرزندی شاخه‌ها، نقطه انشعاب و علامت‌گذاری
                 شاخه فعال با <code>*</code>.
               </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-title page-break" id="s8-2"><span class="sec-num">۸-۲</span> راهنمای دستیار هوشمند و کامیت صوتی</h2>
+        <p>
+          این بخش مراحل پیاده‌سازی بخش امتیازی ۸ را توضیح می‌دهد. این بخش سه قابلیت دارد. دو قابلیت اول
+          (<code>git commit --auto</code> و <code>git explain</code>) با سرویس Groq کار می‌کنند. قابلیت سوم
+          (<code>git commit --voice</code>) اختیاری است و با ابزار آماده تیم TA انجام می‌شود.
+        </p>
+
+        <div class="sec-block">
+          <div class="callout callout-blue">
+            <div class="callout-title">🔑 گرفتن کلید Groq</div>
+            ۱. وارد <code>https://console.groq.com</code> شوید و یک حساب بسازید.<br />
+            ۲. از بخش <strong>API Keys</strong> یک کلید جدید بسازید و آن را کپی کنید.<br />
+            ۳. کلید را در متغیر محیطی <code>GROQ_API_KEY</code> قرار دهید. برنامه کلید را فقط از این متغیر (یا از فایل
+            تنظیماتی که در <code>.gitignore</code> ثبت شده) می‌خواند.<br />
+            نسخه رایگان Groq برای این پروژه کافی است. اگر سقف درخواست پر شود، سرویس خطای <code>429</code> برمی‌گرداند.
+          </div>
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                  class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+              <span class="terminal-title">set environment variable</span>
+            </div>
+            <pre class="terminal-body" style="margin:0;"><span class="tc-comment"># Windows (PowerShell) — then open a new terminal</span>
+<span class="tc-cmd">setx</span> GROQ_API_KEY <span class="tc-str">"your-key"</span>
+<span class="tc-comment"># Linux / macOS — add this line to ~/.bashrc or ~/.zshrc</span>
+<span class="tc-cmd">export</span> GROQ_API_KEY=<span class="tc-str">"your-key"</span></pre>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">--auto</span></span>
+            <span class="badge badge-amber">Groq Chat API</span>
+          </div>
+          <div class="cmd-body">
+            پیش‌شرط‌ها همان پیش‌شرط‌های <code>git commit -m</code> است. مراحل کار:
+            <ul>
+              <li>برای هر فایل staged، مسیر، نوع تغییر (<code>ADDED</code>، <code>MODIFIED</code> یا <code>DELETED</code>) و
+                محتوای جدید فایل جمع می‌شود. برای فایل حذف‌شده فقط مسیر و نوع تغییر کافی است. برای کوتاه ماندن
+                درخواست، از هر فایل حداکثر ۲۰۰ خط اول ارسال می‌شود.</li>
+              <li>این متن مطابق نمونه کادر زیر به Groq ارسال می‌شود. پیام پیشنهادی در
+                <code>choices[0].message.content</code> پاسخ قرار دارد.</li>
+              <li>پیام پیشنهادی نمایش داده می‌شود و کاربر یکی از سه گزینه را انتخاب می‌کند: <code>y</code> ثبت،
+                <code>e</code> ویرایش پیام و سپس ثبت، <code>n</code> لغو.</li>
+              <li>پس از تأیید، کامیت دقیقاً مانند <code>git commit -m</code> با همان پیام ثبت می‌شود.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+            <span class="terminal-title">Groq request (OpenAI-compatible)</span>
+          </div>
+          <pre class="terminal-body" style="margin:0; white-space:pre-wrap; word-break:break-word;"><span class="tc-cmd">POST</span> https://api.groq.com/openai/v1/chat/completions
+<span class="tc-out">Authorization: Bearer &lt;GROQ_API_KEY&gt;
+Content-Type: application/json</span>
+
+{
+  <span class="tc-str">"model"</span>: <span class="tc-str">"openai/gpt-oss-20b"</span>,
+  <span class="tc-str">"messages"</span>: [
+    { <span class="tc-str">"role"</span>: <span class="tc-str">"system"</span>, <span class="tc-str">"content"</span>: <span class="tc-str">"You write commit messages. Reply with only one English line in Conventional Commits style (type: summary), under 72 characters."</span> },
+    { <span class="tc-str">"role"</span>: <span class="tc-str">"user"</span>, <span class="tc-str">"content"</span>: <span class="tc-str">"MODIFIED notes.txt\n--- new content ---\nchanged in main"</span> }
+  ]
+}</pre>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git explain</span></span>
+            <span class="badge badge-amber">Groq Chat API</span>
+          </div>
+          <div class="cmd-body">
+            برنامه آخرین دستوری را که با خطا تمام شده، همراه متن خطای آن نگه می‌دارد. <code>git explain</code> این دو را
+            به‌همراه یک دستور سیستمی کوتاه (مانند «علت خطا و راه رفع آن را در حداکثر سه جمله فارسی توضیح بده») به Groq
+            می‌فرستد و پاسخ را چاپ می‌کند. اگر از ابتدای اجرای برنامه هیچ دستوری با خطا تمام نشده باشد، پیام مناسب نمایش
+            داده می‌شود.
+          </div>
+        </div>
+
+        <div class="callout callout-amber">
+          <div class="callout-title">⚠️ مدیریت خطاهای شبکه و سرویس</div>
+          قطع اینترنت، کلید نامعتبر یا تعریف‌نشده (<code>401</code>)، پر شدن سقف درخواست (<code>429</code>) و طولانی شدن
+          پاسخ بیش از ۳۰ ثانیه باید با پیام روشن گزارش شوند. در هیچ‌کدام از این حالت‌ها برنامه متوقف نمی‌شود و وضعیت مخزن
+          تغییر نمی‌کند. در صورت شکست <code>git commit --auto</code>، به کاربر پیشنهاد می‌شود از <code>git commit -m</code>
+          استفاده کند. اگر نام مدل پیشنهادی تغییر کند، نام جدید در کانال درس اعلام می‌شود.
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">--voice</span></span>
+            <span class="badge badge-purple">mygit-voice (اختیاری)</span>
+          </div>
+          <div class="cmd-body">
+            در این قابلیت کاربر با میکروفون با هوش مصنوعی صحبت می‌کند و پیام کامیت را با هم انتخاب می‌کنند. صدا، صفحه
+            گرافیکی و اتصال به مدل صوتی کاملاً توسط ابزار آماده <code>mygit-voice</code> انجام می‌شود. دانشجو فقط ابزار را
+            اجرا می‌کند، خروجی آن را می‌خواند و کامیت را ثبت می‌کند. پیش‌شرط‌ها همان پیش‌شرط‌های <code>git commit -m</code>
+            است. مراحل کار:
+            <ul>
+              <li>متن تغییرات staged (همان متنی که برای <code>git commit --auto</code> ساخته می‌شود) در فایل
+                <code>.mygit/VOICE_REQUEST.txt</code> نوشته می‌شود.</li>
+              <li>ابزار با دستور <code>python mygit-voice.py .mygit/VOICE_REQUEST.txt</code> اجرا می‌شود (در لینوکس و مک
+                <code>python3</code>). مسیر فایل ابزار از متغیر محیطی <code>MYGIT_VOICE</code> خوانده می‌شود.</li>
+              <li>ابزار صفحه‌ای را در مرورگر باز می‌کند. کاربر صحبت می‌کند، هوش مصنوعی پیام پیشنهادی را روی صفحه نمایش
+                می‌دهد و کاربر آن را روی صفحه یا با گفتن «تأیید» ثبت می‌کند.</li>
+              <li>برنامه منتظر پایان اجرای ابزار می‌ماند و کد خروج آن را بررسی می‌کند: <code>0</code> یعنی تأیید و کل خروجی
+                استاندارد (stdout) همان پیام کامیت است؛ <code>1</code> یعنی لغو توسط کاربر؛ <code>2</code> یعنی خطا و متن
+                خطا در خروجی خطا (stderr) است.</li>
+              <li>با کد <code>0</code>، کامیت دقیقاً مانند <code>git commit -m</code> با همان پیام ثبت می‌شود. در پایان،
+                فایل <code>VOICE_REQUEST.txt</code> حذف می‌شود.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout callout-purple">
+          <div class="callout-title">🎙️ پیش‌نیازهای کامیت صوتی</div>
+          ۱. Python نسخه ۳.۸ یا بالاتر (ابزار به نصب هیچ کتابخانه‌ای نیاز ندارد).<br />
+          ۲. مرورگر Chrome یا Edge و میکروفون. استفاده از هدفون توصیه می‌شود تا صدای پخش‌شده دوباره ضبط نشود.<br />
+          ۳. کلید Gemini از <code>https://aistudio.google.com</code> (بخش <strong>Get API key</strong>) در متغیر محیطی
+          <code>GEMINI_API_KEY</code>. اگر این متغیر تعریف نشده باشد، ابزار کلید را در صفحه خودش می‌پرسد.<br />
+          ۴. فایل <a href="tools/mygit-voice.py" download><code>mygit-voice.py</code></a> از سایت پروژه (پوشه <code>tools/</code>). تغییر کد ابزار لازم نیست و جزو
+          نمره نیست.
+        </div>
+
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">زبان</th>
+              <th>اجرای ابزار و خواندن خروجی و کد خروج</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Java</td>
+              <td><code>ProcessBuilder</code>، خواندن <code>getInputStream()</code> با UTF-8 و
+                <code>waitFor()</code> برای کد خروج</td>
+            </tr>
+            <tr>
+              <td>Python</td>
+              <td><code>subprocess.run(..., capture_output=True, text=True, encoding="utf-8")</code> و
+                <code>returncode</code></td>
+            </tr>
+            <tr>
+              <td><span dir="ltr">C#</span></td>
+              <td><code>Process.Start</code> با <code>RedirectStandardOutput</code>،
+                <code>StandardOutput.ReadToEnd()</code> و <code>ExitCode</code></td>
+            </tr>
+            <tr>
+              <td><span dir="ltr">C++</span></td>
+              <td><code>popen</code> (در ویندوز <code>_popen</code>)، خواندن با <code>fgets</code> و کد خروج از
+                <code>pclose</code> (در لینوکس و مک با <code>WEXITSTATUS</code>)</td>
+            </tr>
+            <tr>
+              <td>JavaScript (Node)</td>
+              <td><code>child_process.spawnSync</code> و فیلدهای <code>stdout</code> و <code>status</code></td>
             </tr>
           </tbody>
         </table>
@@ -1768,10 +2000,12 @@ commit <span class="tc-hash">3f2a9c1</span>  Ali Zandian &lt;ali@example.com&gt;
         <span aria-hidden="true">•</span>
         <a href="project-git-spec.pdf" download>دانلود PDF</a>
         <span aria-hidden="true">•</span>
+        <a href="tools/mygit-voice.py" download>ابزار کامیت صوتی</a>
+        <span aria-hidden="true">•</span>
         <a href="#top">بازگشت به بالا</a>
       </p>
       <p class="sf-credit">designed by <strong>Ali Zandian</strong> &amp; <strong>Amirhossein Karimi</strong></p>
-      <p class="sf-build">built from <code>spec.html</code> · 2026-11-26</p>
+      <p class="sf-build">built from <code>spec.html</code> · 2026-12-12</p>
     </div>
   </footer>
 
