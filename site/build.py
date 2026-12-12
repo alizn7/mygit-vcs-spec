@@ -8,6 +8,7 @@ import base64
 import html
 import re
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,6 +17,25 @@ SPEC = ROOT / "spec.html"
 TEMPLATE = ROOT / "template.html"
 OUT = ROOT / "index.html"
 ASSETS = ROOT / "assets"
+TOOL_DIR = ROOT / "tools" / "mygit-voice"
+TOOL_ZIP = ROOT / "tools" / "mygit-voice.zip"
+EXECUTABLE = {".py", ".sh", ".command"}
+
+
+def pack_tool():
+    """Pack tools/mygit-voice/ into tools/mygit-voice.zip (fixed timestamps, exec bits kept)."""
+    if not TOOL_DIR.is_dir():
+        return
+    files = sorted(p for p in TOOL_DIR.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    with zipfile.ZipFile(TOOL_ZIP, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in files:
+            info = zipfile.ZipInfo(f"mygit-voice/{path.relative_to(TOOL_DIR).as_posix()}", (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            mode = 0o755 if path.suffix in EXECUTABLE else 0o644
+            info.external_attr = (0o100000 | mode) << 16
+            info.create_system = 3
+            zf.writestr(info, path.read_bytes())
+    print(f"build: wrote tools/{TOOL_ZIP.name} ({len(files)} files)")
 
 
 def element(src, marker, tag):
@@ -94,6 +114,7 @@ def main():
         sys.exit(f"build: unfilled placeholders: {left}")
     OUT.write_text(page, encoding="utf-8")
     print(f"build: wrote {OUT.name} ({len(page) // 1024} KB)")
+    pack_tool()
 
 
 if __name__ == "__main__":

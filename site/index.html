@@ -1848,8 +1848,8 @@ Content-Type: application/json</span>
             اجرا می‌کند، خروجی آن را می‌خواند و کامیت را ثبت می‌کند. پیش‌شرط‌ها همان پیش‌شرط‌های <code>git commit -m</code>
             است. مراحل کار:
             <ul>
-              <li>متن تغییرات staged (همان متنی که برای <code>git commit --auto</code> ساخته می‌شود) در فایل
-                <code>.mygit/VOICE_REQUEST.txt</code> نوشته می‌شود.</li>
+              <li>متن تغییرات staged در فایل <code>.mygit/VOICE_REQUEST.txt</code> نوشته می‌شود. این همان متنی است که
+                برای <code style="white-space:nowrap;">git commit --auto</code> ساخته می‌شود.</li>
               <li>ابزار با دستور <code>python mygit-voice.py .mygit/VOICE_REQUEST.txt</code> اجرا می‌شود (در لینوکس و مک
                 <code>python3</code>). مسیر فایل ابزار از متغیر محیطی <code>MYGIT_VOICE</code> خوانده می‌شود.</li>
               <li>ابزار صفحه‌ای را در مرورگر باز می‌کند. کاربر صحبت می‌کند، هوش مصنوعی پیام پیشنهادی را روی صفحه نمایش
@@ -1869,8 +1869,12 @@ Content-Type: application/json</span>
           ۲. مرورگر Chrome یا Edge و میکروفون. استفاده از هدفون توصیه می‌شود تا صدای پخش‌شده دوباره ضبط نشود.<br />
           ۳. کلید Gemini از <code>https://aistudio.google.com</code> (بخش <strong>Get API key</strong>) در متغیر محیطی
           <code>GEMINI_API_KEY</code>. اگر این متغیر تعریف نشده باشد، ابزار کلید را در صفحه خودش می‌پرسد.<br />
-          ۴. فایل <a href="tools/mygit-voice.py" download><code>mygit-voice.py</code></a> از سایت پروژه (پوشه <code>tools/</code>). تغییر کد ابزار لازم نیست و جزو
-          نمره نیست.
+          ۴. بسته‌ی آماده‌ی ابزار را از نشانی زیر دانلود و از حالت فشرده خارج کنید.
+          <span style="display:block; direction:ltr; text-align:left; margin:4px 0;"><a href="https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip" download><code style="white-space:nowrap;">https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip</code></a></span>
+          داخل بسته فایل <code>mygit-voice.py</code>، راهنما و فایل‌های تست هست. تغییر کد ابزار لازم نیست و جزو نمره نیست.<br />
+          ۵. قبل از اتصال به برنامه، ابزار را یک بار تست کنید. در ویندوز روی <code>run-demo.bat</code> و در مک روی
+          <code>run-demo.command</code> دابل‌کلیک کنید. در لینوکس <code>run-demo.sh</code> را اجرا کنید. ابزار با چند تغییر نمونه
+          باز می‌شود و پیام تأییدشده را در ترمینال چاپ می‌کند.
         </div>
 
         <table class="gh-table">
@@ -2000,7 +2004,7 @@ commit <span class="tc-hash">3f2a9c1</span>  Ali Zandian &lt;ali@example.com&gt;
         <span aria-hidden="true">•</span>
         <a href="project-git-spec.pdf" download>دانلود PDF</a>
         <span aria-hidden="true">•</span>
-        <a href="tools/mygit-voice.py" download>ابزار کامیت صوتی</a>
+        <a href="tools/mygit-voice.zip" download>دانلود ابزار کامیت صوتی</a>
         <span aria-hidden="true">•</span>
         <a href="#top">بازگشت به بالا</a>
       </p>
