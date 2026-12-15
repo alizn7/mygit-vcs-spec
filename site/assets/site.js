@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const EN = document.documentElement.lang === 'en';
+  const T = (fa, en) => (EN ? en : fa);
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -58,7 +60,7 @@
     a.className = 'sec-anchor';
     a.href = '#' + h.id;
     a.textContent = '#';
-    a.setAttribute('aria-label', 'پیوند مستقیم به این بخش');
+    a.setAttribute('aria-label', T('پیوند مستقیم به این بخش', 'Direct link to this section'));
     h.appendChild(a);
   });
 
@@ -77,7 +79,7 @@
   if (tocPage) {
     nodes.push({
       id: 'toc', el: tocPage, tag: 'init', lane: 0, sections: [],
-      title: 'فهرست مطالب', full: 'فهرست مطالب', branch: 'main',
+      title: T('فهرست مطالب', 'Contents'), full: T('فهرست مطالب', 'Table of Contents'), branch: 'main',
     });
   }
   $$('section.chapter', doc).forEach((sec) => {
@@ -136,7 +138,7 @@
     if (node) {
       const cmd = node.id === 'toc' ? 'git log --graph --oneline' : `git checkout ${node.tag}`;
       const out = node.id === 'toc'
-        ? 'نمایش <b>فهرست مطالب</b>'
+        ? T('نمایش <b>فهرست مطالب</b>', 'Showing the <b>Table of Contents</b>')
         : `Switched to <b>${node.full}</b>`;
       toast(cmd, out);
       return;
@@ -197,7 +199,7 @@
     const pos = nodes.map((n, i) => {
       const y = pad + (H - 2 * pad) * (acc / total);
       if (i < weights.length) acc += weights[i];
-      return { x: W - LANE_X[n.lane], y };
+      return { x: EN ? LANE_X[n.lane] : W - LANE_X[n.lane], y };
     });
 
     const svg = document.createElementNS(SVGNS, 'svg');
@@ -264,7 +266,7 @@
         const t = document.createElement('button');
         t.type = 'button';
         t.className = 'rail-tick';
-        t.style.right = `${W - p.x}px`;
+        if (EN) { t.style.left = `${p.x}px`; t.style.transform = 'translate(-50%, -50%)'; } else t.style.right = `${W - p.x}px`;
         t.style.top = `${p.y}px`;
         t.setAttribute('aria-label', s.text);
         t.innerHTML = `<span class="tick-tip">${s.text}</span>`;
@@ -363,7 +365,7 @@
     else if (i >= segs.length) hp = pos[pos.length - 1];
     else hp = segs[i].fg.getPointAtLength(segs[i].len * f);
     head.style.top = `${hp.y}px`;
-    head.style.right = `${railState.W - hp.x}px`;
+    if (EN) { head.style.left = `${hp.x}px`; head.style.transform = 'translate(-50%, -50%)'; } else head.style.right = `${railState.W - hp.x}px`;
     if (railState.foot) {
       const n = i >= 0 ? nodes[i] : nodes[0];
       railState.foot.textContent = `HEAD → ${n.tag}  (${Math.round((i < 0 ? 0 : (i + f) / (nodes.length - 1)) * 100)}%)`;
@@ -513,7 +515,7 @@
   /* ------------------------------------------------------------------ */
 
   $$('.cmd-syntax', doc).forEach((el) => {
-    el.setAttribute('title', 'کپی دستور');
+    el.setAttribute('title', T('کپی دستور', 'Copy command'));
     el.addEventListener('click', async () => {
       const text = el.textContent.replace(/\s+/g, ' ').trim();
       try {

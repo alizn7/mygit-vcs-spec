@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/og-image.png" alt="mygit — Git Project, Data Structures, University of Isfahan" width="820">
+  <img src="site/og-image-en.png" alt="mygit — Git Project, Data Structures, University of Isfahan" width="820">
 </p>
 
 <p align="center">
@@ -15,14 +15,16 @@
 Phase 2 project of the Data Structures course — Faculty of Computer Engineering, University of Isfahan — Fall 2026 (1405 SH)<br>
 Course instructor: Dr. Fatemi
 
-🌐 **Project website:** [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/)
+🌐 **Project website:** [alizn7.github.io/mygit-vcs-spec/en](https://alizn7.github.io/mygit-vcs-spec/en/)
 
-| | |
-|---|---|
-| 📖 Full specification (web version) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) |
-| 📄 Download PDF | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) |
-| 🖨️ Printable A4 version | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) |
-| 🎙️ Voice commit tool | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) |
+The specification was written in Persian. The English edition is a full translation of it.
+
+| | English | Persian (original) |
+|---|---|---|
+| 📖 Full specification (web version) | [en/](https://alizn7.github.io/mygit-vcs-spec/en/) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) |
+| 📄 Download PDF | [project-git-spec-en.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec-en.pdf) | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) |
+| 🖨️ Printable A4 version | [spec-en.html](https://alizn7.github.io/mygit-vcs-spec/spec-en.html) | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) |
+| 🎙️ Voice commit tool | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) | |
 
 ---
 
@@ -85,6 +87,7 @@ The user talks with an AI, and together they choose a commit message.
 The tool handles the audio, the graphical page and the connection to the model.
 You only run the tool from your program and read its output.
 You don't need to change the tool's code, and it is not graded.
+The tool's page is in Persian.
 
 The other two parts of bonus feature 8 (`git commit --auto` and `git explain`) use the Groq API. They are explained in section 8-2 of the specification.
 
@@ -185,6 +188,7 @@ The source document is a single A4 HTML file. The web version and the PDF are bo
 - A design based on a commit graph. Chapters appear as commits on a branch, and a HEAD marker moves as you scroll.
 - An interactive player for the appendix scenario. It runs a complete mygit session step by step and shows the data structures (BST, linked list, …) changing on screen.
 - A mobile-friendly layout, a printable A4 version and a PDF file.
+- Two languages: the original Persian edition (right-to-left) and a full English translation (left-to-right), with a language switch in the top bar.
 
 **Tech stack:**
 
@@ -195,22 +199,27 @@ The source document is a single A4 HTML file. The web version and the PDF are bo
 
 **Build and deploy:**
 
-1. Edit the document text only in `site/spec.html`.
-2. Run `python3 site/build.py` to preview the site locally. It builds `index.html` and `tools/mygit-voice.zip`. GitHub Actions also runs it on every deployment.
-3. After changing the document, export a new PDF and replace `site/project-git-spec.pdf`.
+1. Edit the document text only in `site/spec.html` (Persian) and `site/spec-en.html` (English). Keep the two files in step.
+2. Run `python3 site/build.py` to preview the site locally. It builds `index.html`, `en/index.html`, `assets/site-ltr.css` (a mirrored copy of `site.css` for left-to-right text) and `tools/mygit-voice.zip`. GitHub Actions also runs it on every deployment.
+3. After changing a document, export a new PDF and replace `site/project-git-spec.pdf` or `site/project-git-spec-en.pdf`.
 4. Push to `main`. The site is built and deployed automatically.
 
 ```
 site/
-  spec.html              source document (A4)
-  template.html          web edition template
-  build.py               builds index.html and the tool zip
-  index.html             web edition (built output)
-  assets/                styles, scripts and the scenario player
-  tools/mygit-voice/     source of the voice commit tool
-  tools/mygit-voice.zip  tool package (built output)
-  project-git-spec.pdf   PDF version
-.github/workflows/       automatic deployment to GitHub Pages
+  spec.html                 source document, Persian (A4)
+  spec-en.html              source document, English (A4)
+  template.html             web edition template, Persian
+  template-en.html          web edition template, English
+  build.py                  builds both web editions and the tool zip
+  cssflip.py                mirrors the RTL stylesheet for the English edition
+  index.html                Persian web edition (built output)
+  en/index.html             English web edition (built output)
+  assets/                   styles, scripts and the scenario player
+  tools/mygit-voice/        source of the voice commit tool
+  tools/mygit-voice.zip     tool package (built output)
+  project-git-spec.pdf      PDF version, Persian
+  project-git-spec-en.pdf   PDF version, English
+.github/workflows/          automatic deployment to GitHub Pages
 ```
 
 ---
@@ -236,6 +245,10 @@ Teaching assistants of the Data Structures course, University of Isfahan — Fal
   <a href="#en">English</a> · <b>فارسی</b>
 </p>
 
+<p align="center">
+  <img src="site/og-image.png" alt="پروژه گیت — ساختمان داده، دانشگاه اصفهان" width="820">
+</p>
+
 # پروژه گیت (mygit)
 
 **طراحی و پیاده‌سازی یک سیستم کنترل نسخه از صفر، با ساختارهای داده‌ی اختصاصی**
@@ -245,12 +258,14 @@ Teaching assistants of the Data Structures course, University of Isfahan — Fal
 
 🌐 **سایت پروژه:** [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/)
 
-| | |
-|---|---|
-| 📖 سند کامل (نسخه وب) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) |
-| 📄 دانلود PDF | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) |
-| 🖨️ نسخه A4 قابل چاپ | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) |
-| 🎙️ ابزار کامیت صوتی | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) |
+نسخه‌ی انگلیسی سند، ترجمه‌ی کامل همین سند فارسی است.
+
+| | فارسی | انگلیسی |
+|---|---|---|
+| 📖 سند کامل (نسخه وب) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) | [en/](https://alizn7.github.io/mygit-vcs-spec/en/) |
+| 📄 دانلود PDF | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) | [project-git-spec-en.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec-en.pdf) |
+| 🖨️ نسخه A4 قابل چاپ | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) | [spec-en.html](https://alizn7.github.io/mygit-vcs-spec/spec-en.html) |
+| 🎙️ ابزار کامیت صوتی | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) | |
 
 ---
 
@@ -427,6 +442,7 @@ $env:MYGIT_VOICE_DRY_RUN="feat: add notes"
 - طراحی بر اساس گراف کامیت. فصل‌ها مثل کامیت‌های یک شاخه نمایش داده می‌شوند و نشانگر HEAD با اسکرول جابه‌جا می‌شود.
 - پخش‌کننده‌ی تعاملی سناریوی پیوست. هر قدم از یک جلسه‌ی کامل کار با mygit اجرا می‌شود و تغییر ساختارهای داده (BST، لیست پیوندی، ...) روی صفحه دیده می‌شود.
 - نمایش مناسب در موبایل، نسخه‌ی A4 قابل چاپ و فایل PDF.
+- دو زبان: نسخه‌ی اصلی فارسی (راست‌به‌چپ) و ترجمه‌ی کامل انگلیسی (چپ‌به‌راست)، با دکمه‌ی تغییر زبان در نوار بالا.
 
 **فناوری‌ها:**
 
@@ -437,24 +453,29 @@ $env:MYGIT_VOICE_DRY_RUN="feat: add notes"
 
 **ساخت و انتشار:**
 
-1. متن سند را فقط در `site/spec.html` ویرایش کنید.
-2. برای پیش‌نمایش محلی، `python3 site/build.py` را اجرا کنید. این دستور `index.html` و `tools/mygit-voice.zip` را می‌سازد. GitHub Actions هم در هر انتشار همین دستور را اجرا می‌کند.
-3. بعد از تغییر سند، PDF جدید بگیرید و جای `site/project-git-spec.pdf` بگذارید.
+1. متن سند را فقط در `site/spec.html` (فارسی) و `site/spec-en.html` (انگلیسی) ویرایش کنید. این دو فایل را با هم هماهنگ نگه دارید.
+2. برای پیش‌نمایش محلی، `python3 site/build.py` را اجرا کنید. این دستور `index.html`، `en/index.html`، `assets/site-ltr.css` (نسخه‌ی آینه‌شده‌ی `site.css` برای متن چپ‌به‌راست) و `tools/mygit-voice.zip` را می‌سازد. GitHub Actions هم در هر انتشار همین دستور را اجرا می‌کند.
+3. بعد از تغییر هر سند، PDF جدید بگیرید و جای `site/project-git-spec.pdf` یا `site/project-git-spec-en.pdf` بگذارید.
 4. با push روی `main`، سایت خودکار ساخته و منتشر می‌شود.
 
 <div dir="ltr">
 
 ```
 site/
-  spec.html              source document (A4)
-  template.html          web edition template
-  build.py               builds index.html and the tool zip
-  index.html             web edition (built output)
-  assets/                styles, scripts and the scenario player
-  tools/mygit-voice/     source of the voice commit tool
-  tools/mygit-voice.zip  tool package (built output)
-  project-git-spec.pdf   PDF version
-.github/workflows/       automatic deployment to GitHub Pages
+  spec.html                 source document, Persian (A4)
+  spec-en.html              source document, English (A4)
+  template.html             web edition template, Persian
+  template-en.html          web edition template, English
+  build.py                  builds both web editions and the tool zip
+  cssflip.py                mirrors the RTL stylesheet for the English edition
+  index.html                Persian web edition (built output)
+  en/index.html             English web edition (built output)
+  assets/                   styles, scripts and the scenario player
+  tools/mygit-voice/        source of the voice commit tool
+  tools/mygit-voice.zip     tool package (built output)
+  project-git-spec.pdf      PDF version, Persian
+  project-git-spec-en.pdf   PDF version, English
+.github/workflows/          automatic deployment to GitHub Pages
 ```
 
 </div>

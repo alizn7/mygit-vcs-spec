@@ -3958,3 +3958,14 @@ svg text[font-family^="Vazirmatn"] {
     display: none;
   }
 }
+
+/* ===== Language switch (both editions) ===== */
+.tb-lang span {
+  display: inline !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.tb-lang[lang="fa"] span {
+  font-family: var(--font-fa);
+}

@@ -8,7 +8,9 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const AUTHOR = 'Ali Zandian <ali@example.com>';
   const HASH = { first: '6cc3bfa', feature: 'cefca69', main: '396ba2e' };
-  const faNum = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const EN = document.documentElement.lang === 'en';
+  const T = (fa, en) => (EN ? en : fa);
+  const faNum = (n) => (EN ? String(n) : String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]));
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -33,15 +35,15 @@
 
   const steps = [
     {
-      title: 'پوشه‌ی خالی پروژه',
-      body: 'هنوز مخزنی وجود ندارد. با «پخش» کل جلسه‌ی پیوست را ببینید یا قدم‌به‌قدم جلو بروید؛ در هر قدم، بخش‌هایی از ساختارها که تغییر کرده‌اند رنگی می‌شوند.',
+      title: T('پوشه‌ی خالی پروژه', 'Empty project folder'),
+      body: T('هنوز مخزنی وجود ندارد. با «پخش» کل جلسه‌ی پیوست را ببینید یا قدم‌به‌قدم جلو بروید؛ در هر قدم، بخش‌هایی از ساختارها که تغییر کرده‌اند رنگی می‌شوند.', 'There is no repository yet. Press “Play” to watch the whole appendix session, or step through it one step at a time; at each step, the parts of the structures that changed are highlighted.'),
       apply: () => { },
     },
     {
       cmd: 'git init',
       out: [['out', 'Initialized empty repository in /home/user/project/.mygit']],
-      title: 'راه‌اندازی مخزن',
-      body: 'پوشه‌ی <code>.mygit</code> با زیرپوشه‌های <code>staging</code>، <code>commits</code> و <code>refs/heads</code> ساخته و <code>HEAD</code> روی <code>main</code> تنظیم می‌شود. <code>BranchTree</code> با گره <code>main</code> (لیست خالی) و <code>RefTable</code> مقداردهی می‌شوند؛ هیچ کامیتی ساخته نمی‌شود.',
+      title: T('راه‌اندازی مخزن', 'Setting up the repository'),
+      body: T('پوشه‌ی <code>.mygit</code> با زیرپوشه‌های <code>staging</code>، <code>commits</code> و <code>refs/heads</code> ساخته و <code>HEAD</code> روی <code>main</code> تنظیم می‌شود. <code>BranchTree</code> با گره <code>main</code> (لیست خالی) و <code>RefTable</code> مقداردهی می‌شوند؛ هیچ کامیتی ساخته نمی‌شود.', 'The <code>.mygit</code> folder is created with the <code>staging</code>, <code>commits</code> and <code>refs/heads</code> subfolders, and <code>HEAD</code> is set to <code>main</code>. <code>BranchTree</code> (with a <code>main</code> node and an empty list) and <code>RefTable</code> are initialized; no commit is created.'),
       apply: (s) => {
         s.repo = true;
         s.head = 'ref: main';
@@ -52,29 +54,29 @@
     {
       cmd: 'git register "Ali Zandian" ali@example.com',
       out: [['out', 'Author set to Ali Zandian <ali@example.com>']],
-      title: 'ثبت مشخصات کاربر',
-      body: 'نام و ایمیل در فایل <code>config</code> ذخیره می‌شود تا در هر کامیت به‌عنوان <code>author</code> ثبت شود.',
+      title: T('ثبت مشخصات کاربر', 'Registering the user'),
+      body: T('نام و ایمیل در فایل <code>config</code> ذخیره می‌شود تا در هر کامیت به‌عنوان <code>author</code> ثبت شود.', 'The name and email are saved in the <code>config</code> file, to be recorded as the <code>author</code> of every commit.'),
       apply: (s) => { s.config = AUTHOR; },
     },
     {
       comment: '# [User creates notes.txt with content: "first line"]',
-      title: 'ساخت فایل در سیستم‌عامل',
-      body: 'کاربر فایل را با ویرایشگر سیستم‌عامل در Working Area می‌سازد؛ برنامه هنوز چیزی ثبت نکرده است.',
+      title: T('ساخت فایل در سیستم‌عامل', 'Creating a file in the OS'),
+      body: T('کاربر فایل را با ویرایشگر سیستم‌عامل در Working Area می‌سازد؛ برنامه هنوز چیزی ثبت نکرده است.', 'The user creates the file in the Working Area with an OS editor; the program has not recorded anything yet.'),
       apply: (s) => { s.wa = [{ path: 'notes.txt', lines: ['first line'], badge: 'untracked' }]; },
     },
     {
       cmd: 'git status',
       out: [['out', 'On branch main'], ['out', 'Untracked:'], ['out', '    notes.txt']],
-      title: 'مقایسه‌ی سه‌جانبه',
-      body: '<code>status</code> فایل‌های Working Area را با <code>AVLTree</code> ناحیه‌ی staging و آخرین کامیت مقایسه می‌کند. <code>notes.txt</code> در هیچ‌کدام نیست، پس در دسته‌ی Untracked قرار می‌گیرد.',
-      algo: ['notes.txt : آخرین کامیت ✗ · staging ✗ ⇒ Untracked'],
+      title: T('مقایسه‌ی سه‌جانبه', 'Three-way comparison'),
+      body: T('<code>status</code> فایل‌های Working Area را با <code>AVLTree</code> ناحیه‌ی staging و آخرین کامیت مقایسه می‌کند. <code>notes.txt</code> در هیچ‌کدام نیست، پس در دسته‌ی Untracked قرار می‌گیرد.', '<code>status</code> compares the Working Area files with the staging area’s <code>AVLTree</code> and the latest commit. <code>notes.txt</code> is in neither, so it is listed as Untracked.'),
+      algo: [T('notes.txt : آخرین کامیت ✗ · staging ✗ ⇒ Untracked', 'notes.txt : latest commit ✗ · staging ✗ ⇒ Untracked')],
       focus: ['wa'],
       apply: () => { },
     },
     {
       cmd: 'git add .',
-      title: 'افزودن به ناحیه‌ی انتظار',
-      body: 'هش محتوای فایل محاسبه و با آخرین کامیت مقایسه می‌شود. کامیتی وجود ندارد، پس فایل در <code>staging/</code> کپی و با نوع <code>ADDED</code> در <code>AVLTree</code> ناحیه‌ی انتظار ثبت می‌شود.',
+      title: T('افزودن به ناحیه‌ی انتظار', 'Adding to the staging area'),
+      body: T('هش محتوای فایل محاسبه و با آخرین کامیت مقایسه می‌شود. کامیتی وجود ندارد، پس فایل در <code>staging/</code> کپی و با نوع <code>ADDED</code> در <code>AVLTree</code> ناحیه‌ی انتظار ثبت می‌شود.', 'The file’s content hash is computed and compared with the latest commit. There is no commit yet, so the file is copied into <code>staging/</code> and recorded as <code>ADDED</code> in the staging area’s <code>AVLTree</code>.'),
       algo: [`SHA-1("blob 10\\0first line") = ${HASH.first}… ⇒ ADDED`],
       apply: (s) => {
         s.staging = [{ path: 'notes.txt', type: 'ADDED', hash: HASH.first }];
@@ -84,14 +86,14 @@
     {
       cmd: 'git commit -m "add notes"',
       out: [['out', '[main {h}3f2a9c1{/h}] add notes']],
-      title: 'اولین کامیت',
-      body: 'پوشه‌ی <code>commits/3f2a9c1/</code> با کپی فیزیکی <code>notes.txt</code> ساخته می‌شود. کامیت در <code>BST</code> سراسری درج و ارجاعش به انتهای لیست دوطرفه‌ی <code>main</code> اضافه می‌شود؛ <code>RefTable</code> و فایل شاخه به‌روز و staging خالی می‌شود.',
+      title: T('اولین کامیت', 'First commit'),
+      body: T('پوشه‌ی <code>commits/3f2a9c1/</code> با کپی فیزیکی <code>notes.txt</code> ساخته می‌شود. کامیت در <code>BST</code> سراسری درج و ارجاعش به انتهای لیست دوطرفه‌ی <code>main</code> اضافه می‌شود؛ <code>RefTable</code> و فایل شاخه به‌روز و staging خالی می‌شود.', 'The folder <code>commits/3f2a9c1/</code> is created with a physical copy of <code>notes.txt</code>. The commit is inserted into the global <code>BST</code> and a reference to it is appended to the end of <code>main</code>’s doubly linked list; <code>RefTable</code> and the branch file are updated, and staging is emptied.'),
       apply: (s) => commit(s, '3f2a9c1', null, 'main'),
     },
     {
       cmd: 'git branch feature',
-      title: 'ساخت شاخه',
-      body: 'در <code>BranchTree</code> گره <code>feature</code> به‌عنوان فرزند شاخه‌ی فعال با <code>forkCommitId = 3f2a9c1</code> و یک لیست دوطرفه‌ی خالی ساخته می‌شود. فایل <code>HEAD</code> تغییر نمی‌کند.',
+      title: T('ساخت شاخه', 'Creating a branch'),
+      body: T('در <code>BranchTree</code> گره <code>feature</code> به‌عنوان فرزند شاخه‌ی فعال با <code>forkCommitId = 3f2a9c1</code> و یک لیست دوطرفه‌ی خالی ساخته می‌شود. فایل <code>HEAD</code> تغییر نمی‌کند.', 'In <code>BranchTree</code>, a <code>feature</code> node is created as a child of the active branch, with <code>forkCommitId = 3f2a9c1</code> and an empty doubly linked list. The <code>HEAD</code> file does not change.'),
       apply: (s) => {
         s.branches.push({ name: 'feature', parent: 'main', fork: '3f2a9c1', list: [] });
         setRef(s, 'feature', '3f2a9c1 · parent: main @3f2a9c1');
@@ -100,21 +102,21 @@
     {
       cmd: 'git checkout feature',
       out: [['out', "Switched to branch 'feature'"]],
-      title: 'جابه‌جایی به feature',
-      body: 'Working Area و staging تمیزند، پس جابه‌جایی مجاز است. فایل‌های آخرین کامیت شاخه‌ی مقصد بارگذاری و <code>HEAD</code> به <code>ref: feature</code> تغییر می‌کند.',
+      title: T('جابه‌جایی به feature', 'Switching to feature'),
+      body: T('Working Area و staging تمیزند، پس جابه‌جایی مجاز است. فایل‌های آخرین کامیت شاخه‌ی مقصد بارگذاری و <code>HEAD</code> به <code>ref: feature</code> تغییر می‌کند.', 'The Working Area and staging are clean, so switching is allowed. The files of the target branch’s latest commit are loaded and <code>HEAD</code> changes to <code>ref: feature</code>.'),
       apply: (s) => { s.head = 'ref: feature'; s.active = 'feature'; },
     },
     {
       comment: '# [User edits notes.txt to: "changed in feature"]',
-      title: 'ویرایش روی feature',
-      body: 'هش فایل دیگر با نسخه‌ی آخرین کامیت برابر نیست؛ <code>status</code> حالا آن را Modified نشان می‌دهد.',
+      title: T('ویرایش روی feature', 'Editing on feature'),
+      body: T('هش فایل دیگر با نسخه‌ی آخرین کامیت برابر نیست؛ <code>status</code> حالا آن را Modified نشان می‌دهد.', 'The file’s hash no longer matches the latest commit’s version; <code>status</code> now shows it as Modified.'),
       apply: (s) => { s.wa[0].lines = ['changed in feature']; s.wa[0].badge = 'modified'; },
     },
     {
       cmd: 'git add notes.txt',
-      title: 'stage تغییر',
-      body: 'نسخه‌ی جدید در <code>staging/</code> کپی و با نوع <code>MODIFIED</code> ثبت می‌شود.',
-      algo: [`hash = ${HASH.feature} ≠ ${HASH.first} (آخرین کامیت) ⇒ MODIFIED`],
+      title: T('stage تغییر', 'Staging the change'),
+      body: T('نسخه‌ی جدید در <code>staging/</code> کپی و با نوع <code>MODIFIED</code> ثبت می‌شود.', 'The new version is copied into <code>staging/</code> and recorded as <code>MODIFIED</code>.'),
+      algo: [T(`hash = ${HASH.feature} ≠ ${HASH.first} (آخرین کامیت) ⇒ MODIFIED`, `hash = ${HASH.feature} ≠ ${HASH.first} (latest commit) ⇒ MODIFIED`)],
       apply: (s) => {
         s.staging = [{ path: 'notes.txt', type: 'MODIFIED', hash: HASH.feature }];
         s.wa[0].badge = 'staged';
@@ -123,15 +125,15 @@
     {
       cmd: 'git commit -m "edit notes in feature"',
       out: [['out', '[feature {h}a81d0e4{/h}] edit notes in feature']],
-      title: 'کامیت روی feature',
-      body: 'کامیت <code>a81d0e4</code> با <code>parent = 3f2a9c1</code> ساخته، در <code>BST</code> درج و به لیست دوطرفه‌ی <code>feature</code> اضافه می‌شود.',
+      title: T('کامیت روی feature', 'Committing on feature'),
+      body: T('کامیت <code>a81d0e4</code> با <code>parent = 3f2a9c1</code> ساخته، در <code>BST</code> درج و به لیست دوطرفه‌ی <code>feature</code> اضافه می‌شود.', 'Commit <code>a81d0e4</code> is created with <code>parent = 3f2a9c1</code>, inserted into the <code>BST</code> and appended to <code>feature</code>’s doubly linked list.'),
       apply: (s) => commit(s, 'a81d0e4', '3f2a9c1', 'feature'),
     },
     {
       cmd: 'git checkout main',
       out: [['out', "Switched to branch 'main'"]],
-      title: 'بازگشت به main',
-      body: 'فایل‌های ردیابی‌شده‌ی کامیت فعلی حذف و فایل‌های آخرین کامیت <code>main</code> بارگذاری می‌شوند؛ <code>notes.txt</code> به «first line» برمی‌گردد.',
+      title: T('بازگشت به main', 'Back to main'),
+      body: T('فایل‌های ردیابی‌شده‌ی کامیت فعلی حذف و فایل‌های آخرین کامیت <code>main</code> بارگذاری می‌شوند؛ <code>notes.txt</code> به «first line» برمی‌گردد.', 'The tracked files of the current commit are removed and the files of <code>main</code>’s latest commit are loaded; <code>notes.txt</code> goes back to “first line”.'),
       apply: (s) => {
         s.head = 'ref: main';
         s.active = 'main';
@@ -140,15 +142,15 @@
     },
     {
       comment: '# [User edits notes.txt to: "changed in main"]',
-      title: 'ویرایش روی main',
-      body: 'همان خط این بار روی <code>main</code> به شکل دیگری تغییر می‌کند.',
+      title: T('ویرایش روی main', 'Editing on main'),
+      body: T('همان خط این بار روی <code>main</code> به شکل دیگری تغییر می‌کند.', 'This time, the same line is changed differently on <code>main</code>.'),
       apply: (s) => { s.wa[0].lines = ['changed in main']; s.wa[0].badge = 'modified'; },
     },
     {
       cmd: 'git add notes.txt',
-      title: 'stage تغییر',
-      body: 'نسخه‌ی جدید با نوع <code>MODIFIED</code> در ناحیه‌ی انتظار ثبت می‌شود.',
-      algo: [`hash = ${HASH.main} ≠ ${HASH.first} (آخرین کامیت) ⇒ MODIFIED`],
+      title: T('stage تغییر', 'Staging the change'),
+      body: T('نسخه‌ی جدید با نوع <code>MODIFIED</code> در ناحیه‌ی انتظار ثبت می‌شود.', 'The new version is recorded as <code>MODIFIED</code> in the staging area.'),
+      algo: [T(`hash = ${HASH.main} ≠ ${HASH.first} (آخرین کامیت) ⇒ MODIFIED`, `hash = ${HASH.main} ≠ ${HASH.first} (latest commit) ⇒ MODIFIED`)],
       apply: (s) => {
         s.staging = [{ path: 'notes.txt', type: 'MODIFIED', hash: HASH.main }];
         s.wa[0].badge = 'staged';
@@ -157,8 +159,8 @@
     {
       cmd: 'git commit -m "edit notes in main"',
       out: [['out', '[main {h}5c7b2f9{/h}] edit notes in main']],
-      title: 'واگرایی دو شاخه',
-      body: 'کامیت <code>5c7b2f9</code> با <code>parent = 3f2a9c1</code> به انتهای لیست <code>main</code> اضافه می‌شود. حالا <code>main</code> و <code>feature</code> هر دو از <code>3f2a9c1</code> جلو رفته‌اند.',
+      title: T('واگرایی دو شاخه', 'The two branches diverge'),
+      body: T('کامیت <code>5c7b2f9</code> با <code>parent = 3f2a9c1</code> به انتهای لیست <code>main</code> اضافه می‌شود. حالا <code>main</code> و <code>feature</code> هر دو از <code>3f2a9c1</code> جلو رفته‌اند.', 'Commit <code>5c7b2f9</code> with <code>parent = 3f2a9c1</code> is appended to the end of <code>main</code>’s list. Now <code>main</code> and <code>feature</code> have both moved ahead of <code>3f2a9c1</code>.'),
       apply: (s) => commit(s, '5c7b2f9', '3f2a9c1', 'main'),
     },
     {
@@ -173,10 +175,10 @@
         ['plain', 'changed in feature'],
         ['hash', '>>>>>>> theirs'],
       ],
-      title: 'ادغام و تعارض',
-      body: 'اول کامیت پایه با الگوریتم LCA پیدا می‌شود. بعد در مقایسه‌ی سه‌طرفه، <code>notes.txt</code> هم در مبدأ و هم در مقصد نسبت به پایه تغییر کرده و دو نتیجه یکسان نیست، پس تعارض اعلام می‌شود. وضعیت در <code>MERGE_STATE</code> ذخیره و محتوای هر دو نسخه در فایل نوشته می‌شود.',
+      title: T('ادغام و تعارض', 'Merge and conflict'),
+      body: T('اول کامیت پایه با الگوریتم LCA پیدا می‌شود. بعد در مقایسه‌ی سه‌طرفه، <code>notes.txt</code> هم در مبدأ و هم در مقصد نسبت به پایه تغییر کرده و دو نتیجه یکسان نیست، پس تعارض اعلام می‌شود. وضعیت در <code>MERGE_STATE</code> ذخیره و محتوای هر دو نسخه در فایل نوشته می‌شود.', 'First, the base commit is found with the LCA algorithm. Then, in the three-way comparison, <code>notes.txt</code> has changed relative to the base in both the source and the target, and the two results differ, so a conflict is reported. The state is saved in <code>MERGE_STATE</code> and the content of both versions is written into the file.'),
       algo: [
-        'MyHashMap ← اجداد main : { 5c7b2f9, 3f2a9c1 }',
+        T('MyHashMap ← اجداد main : { 5c7b2f9, 3f2a9c1 }', 'MyHashMap ← ancestors of main : { 5c7b2f9, 3f2a9c1 }'),
         'walk(feature) : a81d0e4 ✗ → 3f2a9c1 ✓ ⇒ Base = 3f2a9c1',
         `notes.txt : base ${HASH.first} · source ${HASH.feature} · target ${HASH.main} ⇒ CONFLICT`,
       ],
@@ -189,9 +191,9 @@
     {
       cmd: 'git conflict resolve notes.txt --use theirs',
       out: [['out', 'Resolved notes.txt'], ['out', "[main {h}9e14b07{/h}] Merge branch 'feature' into 'main'"]],
-      title: 'رفع تعارض و کامیت ادغام',
-      body: 'نسخه‌ی <code>theirs</code> جایگزین و خودکار stage می‌شود. چون آخرین فایل متعارض بود، کامیت ادغام تک‌والدی <code>9e14b07</code> با <code>parent = 5c7b2f9</code> و کپی فیزیکی فایل ثبت و <code>MERGE_STATE</code> حذف می‌شود.',
-      algo: [`notes.txt ← theirs (${HASH.feature}) · stage خودکار · تعارض دیگری نمانده ⇒ commit`],
+      title: T('رفع تعارض و کامیت ادغام', 'Resolving the conflict and the merge commit'),
+      body: T('نسخه‌ی <code>theirs</code> جایگزین و خودکار stage می‌شود. چون آخرین فایل متعارض بود، کامیت ادغام تک‌والدی <code>9e14b07</code> با <code>parent = 5c7b2f9</code> و کپی فیزیکی فایل ثبت و <code>MERGE_STATE</code> حذف می‌شود.', 'The <code>theirs</code> version replaces the file and is staged automatically. Since this was the last conflicted file, the single-parent merge commit <code>9e14b07</code> is recorded with <code>parent = 5c7b2f9</code> and a physical copy of the file, and <code>MERGE_STATE</code> is deleted.'),
+      algo: [T(`notes.txt ← theirs (${HASH.feature}) · stage خودکار · تعارض دیگری نمانده ⇒ commit`, `notes.txt ← theirs (${HASH.feature}) · auto stage · no conflicts left ⇒ commit`)],
       apply: (s) => {
         s.wa[0].lines = ['changed in feature'];
         s.merge = null;
@@ -208,8 +210,8 @@
         ['out', 'commit {h}3f2a9c1{/h}  Ali Zandian <ali@example.com>  2026-10-22 18:35'],
         ['out', '    add notes'],
       ],
-      title: 'پیمایش تاریخچه',
-      body: 'لیست دوطرفه‌ی <code>main</code> از انتها به ابتدا پیمایش می‌شود. <code>main</code> ریشه‌ی <code>BranchTree</code> است، پس پرشی به شاخه‌ی والد لازم نیست. <code>a81d0e4</code> در خروجی نیست، چون ادغام پایه تک‌والدی است (فرض ۶).',
+      title: T('پیمایش تاریخچه', 'Traversing the history'),
+      body: T('لیست دوطرفه‌ی <code>main</code> از انتها به ابتدا پیمایش می‌شود. <code>main</code> ریشه‌ی <code>BranchTree</code> است، پس پرشی به شاخه‌ی والد لازم نیست. <code>a81d0e4</code> در خروجی نیست، چون ادغام پایه تک‌والدی است (فرض ۶).', '<code>main</code>’s doubly linked list is traversed from the end to the beginning. <code>main</code> is the root of <code>BranchTree</code>, so no jump to a parent branch is needed. <code>a81d0e4</code> is not in the output, because the basic merge has a single parent (assumption 6).'),
       algo: ['main (Tail → Head) : 9e14b07 → 5c7b2f9 → 3f2a9c1'],
       walk: ['9e14b07', '5c7b2f9', '3f2a9c1'],
       apply: () => { },
@@ -234,34 +236,34 @@
   const root = document.createElement('section');
   root.className = 'player';
   root.id = 'scenario-player';
-  root.setAttribute('aria-label', 'سناریوی تعاملی');
+  root.setAttribute('aria-label', T('سناریوی تعاملی', 'Interactive scenario'));
   root.tabIndex = -1;
   root.innerHTML = `
     <div class="pl-head">
       <div class="pl-title">
         <span class="pl-live"></span>
-        <strong>سناریوی تعاملی</strong>
+        <strong>${T('سناریوی تعاملی', 'Interactive scenario')}</strong>
         <span class="pl-sub">mygit-cli — simulated session</span>
       </div>
-      <div class="pl-controls" role="group" aria-label="کنترل پخش">
-        <button type="button" class="pl-btn" data-act="restart" title="از اول" aria-label="از اول">
+      <div class="pl-controls" role="group" aria-label="${T('کنترل پخش', 'Playback controls')}">
+        <button type="button" class="pl-btn" data-act="restart" title="${T('از اول', 'Restart')}" aria-label="${T('از اول', 'Restart')}">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
         </button>
-        <button type="button" class="pl-btn" data-act="prev" title="قدم قبلی" aria-label="قدم قبلی">
+        <button type="button" class="pl-btn" data-act="prev" title="${T('قدم قبلی', 'Previous step')}" aria-label="${T('قدم قبلی', 'Previous step')}">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
         <button type="button" class="pl-btn pl-play" data-act="play">
           <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
           <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-          <span class="pl-play-label">پخش</span>
+          <span class="pl-play-label">${T('پخش', 'Play')}</span>
         </button>
-        <button type="button" class="pl-btn" data-act="next" title="قدم بعدی" aria-label="قدم بعدی">
+        <button type="button" class="pl-btn" data-act="next" title="${T('قدم بعدی', 'Next step')}" aria-label="${T('قدم بعدی', 'Next step')}">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
-        <button type="button" class="pl-btn pl-speed" data-act="speed" title="سرعت پخش">1×</button>
+        <button type="button" class="pl-btn pl-speed" data-act="speed" title="${T('سرعت پخش', 'Playback speed')}">1×</button>
       </div>
     </div>
-    <div class="pl-track" role="tablist" aria-label="قدم‌ها"></div>
+    <div class="pl-track" role="tablist" aria-label="${T('قدم‌ها', 'Steps')}"></div>
     <div class="pl-caption" aria-live="polite">
       <div class="pl-cap-top"><span class="pl-stepno"></span><strong class="pl-cap-title"></strong></div>
       <p class="pl-cap-body"></p>
@@ -278,13 +280,13 @@
       <div class="pl-card" data-card="branch"><div class="pl-card-h"><span>BranchTree</span><small>MyLinkedList (doubly)</small></div><div class="pl-card-b"></div></div>
       <div class="pl-card" data-card="bst"><div class="pl-card-h"><span>BST</span><small>commit_id index</small></div><div class="pl-card-b"></div></div>
     </div>
-    <p class="pl-note">این شبیه‌سازی فقط برای فهم بهتر سناریوی پیوست ساخته شده و مرجع، متن سند است. شناسه‌های کامیت مثل خود سند کوتاه شده‌اند و هش فایل‌ها، SHA-1 واقعی محتوا با سرآیند <code>blob</code> است. کلیدهای ← و → هم قدم‌ها را جابه‌جا می‌کنند.</p>`;
+    <p class="pl-note">${T('این شبیه‌سازی فقط برای فهم بهتر سناریوی پیوست ساخته شده و مرجع، متن سند است. شناسه‌های کامیت مثل خود سند کوتاه شده‌اند و هش فایل‌ها، SHA-1 واقعی محتوا با سرآیند <code>blob</code> است. کلیدهای ← و → هم قدم‌ها را جابه‌جا می‌کنند.', 'This simulation is only meant to help you understand the appendix scenario; the specification text is the reference. Commit IDs are shortened as in the specification, and file hashes are the real SHA-1 of the content with the <code>blob</code> header. The ← and → keys also move between steps.')}</p>`;
 
   appendix.insertBefore(root, rawTerm);
 
   const details = document.createElement('details');
   details.className = 'raw-session';
-  details.innerHTML = '<summary>متن کامل جلسه (نسخه‌ی ثابت سند)</summary>';
+  details.innerHTML = T('<summary>متن کامل جلسه (نسخه‌ی ثابت سند)</summary>', '<summary>Full session text (static version from the specification)</summary>');
   rawTerm.parentNode.insertBefore(details, rawTerm);
   details.appendChild(rawTerm);
 
@@ -295,8 +297,8 @@
   root.querySelectorAll('.pl-card').forEach((c) => { cards[c.dataset.card] = c; });
 
   track.innerHTML = steps.map((st, i) => {
-    const label = st.cmd || (st.comment ? 'ویرایش فایل' : 'شروع');
-    return `<button type="button" class="pl-dot${st.comment ? ' is-edit' : ''}" role="tab" data-i="${i}" aria-label="قدم ${faNum(i)}: ${esc(label)}"><span class="pl-dot-tip">${esc(label)}</span></button>`;
+    const label = st.cmd || (st.comment ? T('ویرایش فایل', 'File edit') : T('شروع', 'Start'));
+    return `<button type="button" class="pl-dot${st.comment ? ' is-edit' : ''}" role="tab" data-i="${i}" aria-label="${T('قدم', 'Step')} ${faNum(i)}: ${esc(label)}"><span class="pl-dot-tip">${esc(label)}</span></button>`;
   }).join('');
 
   /* ------------------------------------------------------------------ */
@@ -329,7 +331,7 @@
   };
 
   function renderWA(s, p) {
-    if (!s.wa.length) return '<div class="pl-empty">پوشه خالی است</div>';
+    if (!s.wa.length) return T('<div class="pl-empty">پوشه خالی است</div>', '<div class="pl-empty">The folder is empty</div>');
     return s.wa.map((f) => {
       const old = p.wa.find((x) => x.path === f.path);
       const cls = !old ? 'pl-add' : (old.lines.join('\n') !== f.lines.join('\n') ? 'pl-mod' : '');
@@ -362,7 +364,7 @@
   }
 
   function renderRepo(s, p) {
-    if (!s.repo) return '<div class="pl-empty">هنوز <code>.mygit</code> وجود ندارد</div>';
+    if (!s.repo) return T('<div class="pl-empty">هنوز <code>.mygit</code> وجود ندارد</div>', '<div class="pl-empty"><code>.mygit</code> does not exist yet</div>');
     const cur = repoLines(s);
     const prev = new Map(repoLines(p).map((l) => [l.k, l]));
     const curKeys = new Set(cur.map((l) => l.k));
@@ -391,7 +393,7 @@
         const cls = old === undefined ? 'pl-add' : (old.split(' ')[0] !== id ? 'pl-mod' : '');
         return `<div class="pl-kv ${cls}"><span class="pl-k">"${esc(n)}"</span><span class="pl-arrow">→</span><span class="pl-v">${esc(id)}</span></div>`;
       }).join('')
-      : '<div class="pl-empty sm">{ } خالی</div>';
+      : T('<div class="pl-empty sm">{ } خالی</div>', '<div class="pl-empty sm">{ } empty</div>');
     const pst = new Map(p.staging.map((e) => [e.path, e]));
     const stg = s.staging.length
       ? s.staging.map((e) => {
@@ -399,7 +401,7 @@
         const cls = !o ? 'pl-add' : (o.hash !== e.hash ? 'pl-mod' : '');
         return `<div class="pl-avl ${cls}"><span class="pl-avl-node">${esc(e.path)}</span><span class="pl-type t-${e.type.toLowerCase()}">${e.type}</span><span class="pl-v">${e.hash}</span></div>`;
       }).join('')
-      : `<div class="pl-empty sm${p.staging.length ? ' pl-del-soft' : ''}">AVLTree خالی</div>`;
+      : `<div class="pl-empty sm${p.staging.length ? ' pl-del-soft' : ''}">AVLTree ${T('خالی', 'empty')}</div>`;
     return `
       <div class="pl-sec"><div class="pl-sec-t">HEAD</div><div class="pl-head-v ${headCls}">${esc(s.head)}</div></div>
       <div class="pl-sec"><div class="pl-sec-t">RefTable — MyHashMap&lt;String, String&gt;</div>${refs}</div>
@@ -407,7 +409,7 @@
   }
 
   function renderBranches(s, p, walk) {
-    if (!s.branches.length) return '<div class="pl-empty">BranchTree خالی</div>';
+    if (!s.branches.length) return T('<div class="pl-empty">BranchTree خالی</div>', '<div class="pl-empty">BranchTree empty</div>');
     return `<div class="pl-bt">${s.branches.map((b) => {
       const old = p.branches.find((x) => x.name === b.name);
       const cls = old ? '' : 'pl-add';
@@ -418,7 +420,7 @@
           const walkAttr = w >= 0 && b.name === s.active ? ` data-walk="${w}"` : '';
           return `${k ? '<span class="pl-link">⇄</span>' : ''}<span class="pl-node${isNew ? ' pl-pop' : ''}"${walkAttr}>${id}</span>`;
         }).join('')
-        : '<span class="pl-null">∅ لیست خالی</span>';
+        : T('<span class="pl-null">∅ لیست خالی</span>', '<span class="pl-null">∅ empty list</span>');
       return `<div class="pl-br ${cls}${b.parent ? ' is-child' : ''}">
         <div class="pl-br-h">
           <span class="pl-br-name">${b.name === s.active ? '<b class="pl-star">*</b>' : ''}${esc(b.name)}</span>
@@ -454,7 +456,7 @@
   }
 
   function renderBST(s, p) {
-    if (!s.bst.length) return '<div class="pl-empty">BST خالی</div>';
+    if (!s.bst.length) return T('<div class="pl-empty">BST خالی</div>', '<div class="pl-empty">BST empty</div>');
     const nodes = bstLayout(s.bst);
     const newKey = s.bst.length > p.bst.length ? s.bst[s.bst.length - 1] : null;
     const newNode = nodes.find((n) => n.k === newKey);
@@ -485,7 +487,7 @@
         ? `insert ${newKey} : ${newNode.path.map((x) => `${x.k} (${x.dir === 'L' ? 'left' : 'right'})`).join(' · ')}`
         : `insert ${newKey} : root`;
     }
-    return `<svg class="pl-bst" viewBox="0 0 ${W} ${H}" role="img" aria-label="BST با ${nodes.length} کامیت">${edges}${circles}</svg>${note ? `<div class="pl-bst-note">${note}</div>` : ''}`;
+    return `<svg class="pl-bst" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T(`BST با ${nodes.length} کامیت`, `BST with ${nodes.length} commits`)}">${edges}${circles}</svg>${note ? `<div class="pl-bst-note">${note}</div>` : ''}`;
   }
 
   /* ------------------------------------------------------------------ */
@@ -500,7 +502,7 @@
 
   function setCaption(i) {
     const st = steps[i];
-    q('.pl-stepno').textContent = i ? `قدم ${faNum(i)} از ${faNum(steps.length - 1)}` : 'شروع';
+    q('.pl-stepno').textContent = i ? T(`قدم ${faNum(i)} از ${faNum(steps.length - 1)}`, `Step ${i} of ${steps.length - 1}`) : T('شروع', 'Start');
     q('.pl-cap-title').textContent = st.title;
     q('.pl-cap-body').innerHTML = st.body;
     const algo = q('.pl-algo');
@@ -594,7 +596,7 @@
   function setPlaying(on) {
     playing = on;
     root.classList.toggle('is-playing', on);
-    q('.pl-play-label').textContent = on ? 'توقف' : (idx === steps.length - 1 ? 'از اول' : 'پخش');
+    q('.pl-play-label').textContent = on ? T('توقف', 'Pause') : (idx === steps.length - 1 ? T('از اول', 'Restart') : T('پخش', 'Play'));
   }
 
   async function loop() {
@@ -632,13 +634,13 @@
       speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1;
       b.textContent = speed === 0.5 ? '½×' : `${speed}×`;
     }
-    if (act !== 'play') q('.pl-play-label').textContent = idx === steps.length - 1 ? 'از اول' : 'پخش';
+    if (act !== 'play') q('.pl-play-label').textContent = idx === steps.length - 1 ? T('از اول', 'Restart') : T('پخش', 'Play');
   });
 
   root.addEventListener('keydown', (e) => {
     if (e.target.closest('summary')) return;
-    if (e.key === 'ArrowLeft' && idx < steps.length - 1) { e.preventDefault(); setPlaying(false); animateTo(idx + 1); }
-    else if (e.key === 'ArrowRight' && idx > 0) { e.preventDefault(); setPlaying(false); show(idx - 1); }
+    if (e.key === (EN ? 'ArrowRight' : 'ArrowLeft') && idx < steps.length - 1) { e.preventDefault(); setPlaying(false); animateTo(idx + 1); }
+    else if (e.key === (EN ? 'ArrowLeft' : 'ArrowRight') && idx > 0) { e.preventDefault(); setPlaying(false); show(idx - 1); }
     else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); play(); }
   });
 

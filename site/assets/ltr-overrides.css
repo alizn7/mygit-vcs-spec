@@ -1,0 +1,11 @@
+/* LTR-only tweaks, appended by build.py to the generated site-ltr.css (not mirrored). */
+.doc p,
+ul.git-list>li,
+ol.assumptions-list>li {
+  text-align: left;
+}
+
+.pl-btn[data-act="prev"] svg,
+.pl-btn[data-act="next"] svg {
+  transform: scaleX(-1);
+}

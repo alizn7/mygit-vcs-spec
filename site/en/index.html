@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Git Project — Data Structures | University of Isfahan (Fall 2026)</title>
+  <meta name="description" content="Design and implementation of a custom version control system (VCS) from scratch, built on custom data structures, smart snapshots, tree-based branching, merging and conflict management in a command-line environment." />
+  <meta property="og:title" content="Git Project — Data Structures | University of Isfahan (Fall 2026)" />
+  <meta property="og:description" content="Design and implementation of a custom version control system (VCS) from scratch, built on custom data structures, smart snapshots, tree-based branching, merging and conflict management in a command-line environment." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alizn7.github.io/mygit-vcs-spec/en/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://alizn7.github.io/mygit-vcs-spec/og-image-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="627" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" hreflang="fa" href="https://alizn7.github.io/mygit-vcs-spec/" />
+  <link rel="alternate" hreflang="en" href="https://alizn7.github.io/mygit-vcs-spec/en/" />
+  <meta name="theme-color" content="#0b1730" />
+  <link rel="icon" href="../assets/git-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site-ltr.css" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#content">Skip to the document</a>
+
+  <header class="topbar" id="topbar">
+    <a class="tb-brand" href="#top" aria-label="Back to the top of the page">
+      <img src="../assets/git-logo.png" alt="" width="26" height="26" />
+      <span>Git Project</span>
+    </a>
+    <div class="tb-head" aria-live="polite">
+      <span class="tb-head-label">HEAD&nbsp;→</span>
+      <span class="tb-branch"><span class="tb-branch-text" id="tb-branch">main</span></span>
+    </div>
+    <nav class="tb-actions" aria-label="Tools">
+      <a class="tb-btn tb-lang" href="../" hreflang="fa" lang="fa" title="نسخه فارسی">
+        <span>فا</span>
+      </a>
+      <button class="tb-btn tb-toc" id="tb-toc" type="button" aria-controls="drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <circle cx="6" cy="5" r="2" />
+          <circle cx="6" cy="19" r="2" />
+          <circle cx="18" cy="12" r="2" />
+          <path d="M6 7v10M6 9c0 3 12 0 12 3" />
+        </svg>
+        <span>Contents</span>
+      </button>
+      <a class="tb-btn" href="../spec-en.html" title="Printable A4 version">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+        <span>A4 version</span>
+      </a>
+      <a class="tb-btn tb-btn-accent" href="../project-git-spec-en.pdf" download>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+        </svg>
+        <span>PDF</span>
+      </a>
+    </nav>
+    <div class="tb-progress" aria-hidden="true"><span id="tb-progress"></span></div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-graph" aria-hidden="true">
+        <svg class="cover-branch-svg" viewBox="0 0 260 1100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 65 40 L 65 1060" stroke="#f05032" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+        <path d="M 65 190 C 65 245, 140 245, 140 300 L 140 530 C 140 585, 65 585, 65 640" stroke="#6fa8e8"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+        <path d="M 140 360 C 140 410, 210 410, 210 460 L 210 730 C 210 785, 65 785, 65 840" stroke="#ffb454"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+        <path d="M 65 690 C 65 730, 135 730, 135 775 L 135 895 C 135 935, 65 935, 65 975" stroke="#dbe5f7"
+          stroke-width="3.5" stroke-linecap="round" opacity="0.9" />
+
+        <circle cx="65" cy="110" r="10" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="190" r="10" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="640" r="12" fill="#f05032" stroke="#ffffff" stroke-width="3" />
+        <circle cx="65" cy="690" r="9" fill="#0b1730" stroke="#ff9a76" stroke-width="4" />
+        <circle cx="65" cy="840" r="12" fill="#ffb454" stroke="#ffffff" stroke-width="3" />
+        <circle cx="65" cy="975" r="12" fill="#dbe5f7" stroke="#ffffff" stroke-width="3" />
+
+        <circle cx="140" cy="300" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+        <circle cx="140" cy="360" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+        <circle cx="140" cy="495" r="9" fill="#0b1730" stroke="#6fa8e8" stroke-width="3.5" />
+
+        <circle cx="210" cy="465" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+        <circle cx="210" cy="595" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+        <circle cx="210" cy="710" r="9" fill="#0b1730" stroke="#ffb454" stroke-width="3.5" />
+
+        <circle cx="135" cy="830" r="9" fill="#0b1730" stroke="#dbe5f7" stroke-width="3.5" />
+
+        <rect x="85" y="96" width="84" height="26" rx="13" fill="#12264b" stroke="#f05032" stroke-width="1.4" />
+        <text x="127" y="113" fill="#ffc9b8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700"
+          text-anchor="middle">git init</text>
+
+        <rect x="158" y="286" width="90" height="26" rx="13" fill="#12264b" stroke="#6fa8e8" stroke-width="1.4" />
+        <text x="203" y="303" fill="#a9c9f5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">avl-tree</text>
+
+        <rect x="124" y="582" width="78" height="24" rx="12" fill="#12264b" stroke="#ffb454" stroke-width="1.4" />
+        <text x="163" y="598" fill="#ffd08a" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">lca-hash</text>
+
+        <rect x="86" y="627" width="96" height="25" rx="12" fill="#f05032" opacity="0.25" stroke="#ff9a76"
+          stroke-width="1.3" />
+        <text x="134" y="643" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700"
+          text-anchor="middle">squash merge</text>
+
+        <rect x="150" y="817" width="82" height="25" rx="12" fill="#12264b" stroke="#dbe5f7" stroke-width="1.4" />
+        <text x="191" y="833" fill="#eef3fc" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">resolve</text>
+
+        <rect x="86" y="962" width="110" height="26" rx="13" fill="#dbe5f7" opacity="0.22" stroke="#dbe5f7"
+          stroke-width="1.4" />
+        <text x="141" y="979" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700"
+          text-anchor="middle">HEAD → main</text>
+      </svg>
+      </div>
+
+      <div class="hero-copy">
+        <div class="hero-brand">
+          <span class="hero-uni-logo"><img src="../lg.png" alt="University of Isfahan logo" /></span>
+          <div class="hero-uni-text">
+            <h3>University of Isfahan</h3>
+            <p>Faculty of Computer Engineering • Data Structures Course</p>
+          </div>
+        </div>
+
+        <div class="hero-title-row">
+          <span class="hero-git-logo"><img src="../assets/git-logo.png" alt="Git logo" /></span>
+          <h1 class="hero-title"><span>Git</span> Project</h1>
+        </div>
+
+        <p class="hero-subtitle">Design and implementation of a custom version control system (VCS) from scratch, built on custom data structures, smart snapshots, tree-based branching, merging and conflict management in a command-line environment.</p>
+
+        <div class="hero-tags">
+          <span class="cover-tag tag-orange">Custom Data Structures</span>
+          <span class="cover-tag tag-blue">Clean Architecture</span>
+          <span class="cover-tag tag-green">Smart Snapshots</span>
+          <span class="cover-tag tag-purple">Branching &amp; LCA Merge</span>
+        </div>
+
+        <div class="hero-term" aria-hidden="true">
+          <span class="ht-prompt">$</span>
+          <span class="ht-cmd" id="hero-cmd" data-text="git clone ui-ce/project-git &amp;&amp; cd project-git"></span><span
+            class="ht-caret"></span>
+          <div class="ht-out" id="hero-out">Cloning into 'project-git'... done. &nbsp;HEAD → main</div>
+        </div>
+
+        <div class="hero-cta">
+          <a class="cta cta-primary" href="#toc" data-checkout="log">
+            Start reading
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </a>
+          <a class="cta cta-ghost" href="#appendix" data-checkout="appendix">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M7 4.5v15l13-7.5z" />
+            </svg>
+            Interactive scenario
+          </a>
+          <a class="cta cta-ghost" href="../project-git-spec-en.pdf" download>Download PDF</a>
+        </div>
+
+        <div class="hero-meta">
+        <div class="meta-block">
+
+          <p class="meta-val">Instructor: Dr. Fatemi</p>
+          <p class="meta-sub">Semester: Fall 2026 (1405)</p>
+          <p class="meta-sub">Deadline: as announced on Quera</p>
+        </div>
+        <div class="meta-block">
+          <h4>Project Designers (TA Team)</h4>
+          <div class="designers-grid"><span class="designer-chip">Amirhossein Karimi Zarchi</span> <span class="designer-chip">Ali Zandian</span></div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <a class="hero-scroll" href="#toc" aria-label="Continue">
+      <span>git log</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round">
+        <path d="M12 5v14M6 13l6 6 6-6" />
+      </svg>
+    </a>
+  </section>
+
+  <div class="layout">
+    <main id="content" class="doc">
+      
+
+      
+      
+
+      
+      <section class="toc-page">
+        <div class="toc-header">
+          <h2>
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="#f05032">
+              <path
+                d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z" />
+            </svg>
+            Table of Contents
+          </h2>
+          <span class="toc-badge">git log --graph --oneline</span>
+        </div>
+
+        <div class="toc-tree">
+          <div class="toc-chapter c-orange">
+            <a class="toc-ch-title" href="#ch1"> <span>Chapter 1: Introduction and Overview</span> <span class="toc-ch-tag">ch-01</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s1-1">1.1. Project Goal and Overview</a></li>
+              <li><a href="#s1-2">1.2. General Notes and Submission Rules</a></li>
+              <li><a href="#s1-3">1.3. Simplifying Assumptions</a></li>
+              <li><a href="#s1-4">1.4. Allowed and Forbidden Libraries</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter">
+            <a class="toc-ch-title" href="#ch2"> <span>Chapter 2: Software Architecture</span> <span class="toc-ch-tag">ch-02</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s2-1">2.1. Packaging and Modular Structure</a></li>
+              <li><a href="#s2-2">2.2. Architecture Principles and Requirements</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-green">
+            <a class="toc-ch-title" href="#ch3"> <span>Chapter 3: Custom Data Structures</span> <span class="toc-ch-tag">ch-03</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s3-1">3.1. Required Data Structures</a></li>
+              <li><a href="#s3-2">3.2. Analysis and Evaluation Requirements</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-purple">
+            <a class="toc-ch-title" href="#ch4"> <span>Chapter 4: Storage Model and Repository</span> <span class="toc-ch-tag">ch-04</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s4-1">4.1. Repository Directory Structure (.mygit)</a></li>
+              <li><a href="#s4-2">4.2. Smart Snapshot Mechanism</a></li>
+              <li><a href="#s4-3">4.3. Core Entities and References</a></li>
+              <li><a href="#s4-4">4.4. Hashing Algorithm (Hasher)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter">
+            <a class="toc-ch-title" href="#ch5"> <span>Chapter 5: Basic Commands and Synchronization</span> <span class="toc-ch-tag">ch-05</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s5-1">5.1. Setup and Configuration (init, register)</a></li>
+              <li><a href="#s5-2">5.2. Tracking Changes and Recording Snapshots</a></li>
+              <li><a href="#s5-3">5.3. History Traversal and Basic Search</a></li>
+              <li><a href="#s5-4">5.4. Basic Remote Synchronization</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-purple">
+            <a class="toc-ch-title" href="#ch6"> <span>Chapter 6: Branching, Merging and Reverting</span> <span class="toc-ch-tag">ch-06</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s6-1">6.1. Branch Management and Switching</a></li>
+              <li><a href="#s6-2">6.2. Basic Merge and Pull Requests</a></li>
+              <li><a href="#s6-3">6.3. Detecting and Resolving Conflicts</a></li>
+              <li><a href="#s6-4">6.4. Safe History Reversal (revert)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-red">
+            <a class="toc-ch-title" href="#ch7"> <span>Chapter 7: Key Algorithms and Errors</span> <span class="toc-ch-tag">ch-07</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s7-1">7.1. Lowest Common Ancestor (LCA) Algorithm</a></li>
+              <li><a href="#s7-2">7.2. Error Handling System (Exceptions)</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-green">
+            <a class="toc-ch-title" href="#ch8"> <span>Chapter 8: Bonus Features</span> <span class="toc-ch-tag">bonus</span> </a>
+            <ul class="toc-sublist">
+              <li><a href="#s8-1">8.1. Bonus Features Summary Table (10 items)</a></li>
+              <li><a href="#s8-2">8.2. Guide to the AI Assistant and Voice Commits</a></li>
+            </ul>
+          </div>
+
+          <div class="toc-chapter c-dark" style="grid-column: 1 / -1;"><a class="toc-ch-title" href="#appendix" style="margin-bottom: 0;"> <span>Appendix: Sample Scenario (from repository setup to conflict resolution and viewing history)</span> <span class="toc-ch-tag">appendix • cli</span> </a></div>
+        </div>
+
+        
+
+      </section>
+
+      
+      <section class="chapter" id="ch1" style="margin-top: 0;">
+        <div class="chapter-banner">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">1</div>
+            <h1>Chapter 1: Introduction and Overview</h1>
+          </div>
+          <span class="ch-branch-pill">branch: main / overview</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s1-1"><span class="sec-num">1.1</span> Project Goal and Overview</h2>
+          <p>The goal of this project is to implement a custom version control system (VCS) from scratch in a command-line (CLI) environment, without using the programming language's built-in data structures, in order to assess mastery of data structures and object-oriented design. The system covers five main areas:</p>
+
+          <div class="pillars-grid">
+            <div class="pillar-card"><strong>Repository and File Management</strong> Setting up and configuring the repository, checking file status and listing tracked files (users create, edit and delete files through the operating system).</div>
+            <div class="pillar-card p-orange"><strong>Change Tracking and Efficient Snapshots</strong> Managing the staging area, recording pointer-based snapshots, local restore (<code>restore</code>) and safely undoing commits (<code>revert</code>).</div>
+            <div class="pillar-card p-purple"><strong>Branching, History and Search</strong> Creating and switching between branches and commits, traversing history, viewing commit details and searching commit messages.</div>
+            <div class="pillar-card p-red"><strong>Merging and Conflict Resolution</strong> Merging branches by finding the lowest common ancestor (LCA), managing pull requests, and detecting and resolving conflicts.</div>
+            <div class="pillar-card p-full"><strong>Repository Synchronization</strong> Cloning (<code>clone</code>), sending (<code>push</code>) and receiving changes (<code>pull</code>) from a local remote repository.</div>
+          </div>
+          <div class="diagram-card" style="margin-top: 24px;">
+            <svg viewBox="0 0 720 118" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <line x1="645" y1="54" x2="75" y2="54" stroke="#ccd6e6" stroke-width="4" stroke-linecap="round" />
+              <line x1="265" y1="54" x2="75" y2="54" stroke="#1e4b94" stroke-width="4" />
+              <line x1="455" y1="54" x2="265" y2="54" stroke="#f05032" stroke-width="4" />
+              <line x1="645" y1="54" x2="455" y2="54" stroke="#26719f" stroke-width="4" />
+
+              <circle cx="100" cy="54" r="14" fill="#1e4b94" stroke="#ffffff" stroke-width="3" />
+              <text x="100" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">1</text>
+              <text x="100" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">Working Area</text>
+              <text x="100" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6"
+                text-anchor="middle">Working Area</text>
+
+              <circle cx="273" cy="54" r="14" fill="#f05032" stroke="#ffffff" stroke-width="3" />
+              <text x="273" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">2</text>
+              <text x="273" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">Staging Area</text>
+              <text x="273" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">add
+                →
+                Staging (AVL)</text>
+
+              <circle cx="447" cy="54" r="14" fill="#4a4fa8" stroke="#ffffff" stroke-width="3" />
+              <text x="447" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">3</text>
+              <text x="447" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">Local Repository</text>
+              <text x="447" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6"
+                text-anchor="middle">commit
+                • branch • merge</text>
+
+              <circle cx="620" cy="54" r="14" fill="#26719f" stroke="#ffffff" stroke-width="3" />
+              <text x="620" y="58" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="700"
+                text-anchor="middle">4</text>
+              <text x="620" y="26" fill="#17213a" font-family="Vazirmatn, Noto Sans Arabic" font-size="11"
+                font-weight="800" text-anchor="middle">Remote Repository</text>
+              <text x="620" y="88" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">push
+                •
+                pull • PR</text>
+            </svg>
+            <div class="diagram-caption">The main flow of changes in the version control system (.mygit)</div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s1-2"><span class="sec-num">1.2</span> General Notes and Submission Rules</h2>
+          <ul class="git-list">
+            <li><strong>Schedule and submission platform:</strong> The deadline and checkpoints are announced on Quera. Implementation and submission are done on GitHub, by submitting the repository link on Quera.</li>
+            <li><strong>Library restriction:</strong> Using the ready-made data structures and algorithms of the language's standard library is forbidden and results in losing the full score of the related part (details in Section 1.4).</li>
+            <li><strong>Architecture and OOP:</strong> Following object-oriented principles (encapsulation, inheritance and polymorphism), separation of concerns between layers and the single responsibility principle (SRP) affects grading.</li>
+            <li><strong>Implementation flexibility:</strong> Decisions about unspecified details (such as exact method signatures, variable and class types, or additional helper structures) are up to the student, provided that the program works correctly, no forbidden libraries are used and layer boundaries are kept.</li>
+            <li><strong>Bonus features:</strong> Implementing bonus features is optional, but full command of the logic and the implemented code is required in the presentation.</li>
+            <li><strong>Documentation (attached PDF file):</strong> Along with the project, an attached PDF file (project report) is required. It must include how to compile and run the program, the list of commands and implemented bonus features, and the analyses of Section 3.2.</li>
+          </ul>
+
+          <div class="callout callout-red">
+            <div class="callout-title">⚠️ Code Originality and Anti-Cheating Rule</div>
+            Any unusual similarity between projects results in <strong>a zero score for the student who copied</strong> and <strong>the full project score being deducted from the student who shared the code</strong>.
+          </div>
+        </div>
+
+        <h2 class="sec-title page-break" id="s1-3"><span class="sec-num">1.3</span> Simplifying Assumptions</h2>
+        <p>This project is intentionally designed to be simpler than real Git in the following 8 ways, and these assumptions are the basis for evaluation:</p>
+        <ol class="assumptions-list">
+          <li>
+            <div><strong>Single user:</strong> In the base project, the repository has a single user, and there is no need to handle concurrent access by multiple users.</div>
+          </li>
+          <li>
+            <div><strong>Empty repository state:</strong> The <code>init</code> command does not create a commit. Before the first commit, <code>log</code> prints <code>No commits yet</code>, and commands that depend on a commit (<code>branch</code>, <code>checkout</code>, <code>merge</code>, <code>revert</code>, <code>show</code> and <code>push</code>) stop with an error.</div>
+          </li>
+          <li>
+            <div><strong>Detached HEAD restriction:</strong> After a direct <code>checkout</code> of an old commit, only viewing files and history is allowed; <code>branch</code> (with an argument), <code>commit</code>, <code>merge</code> and <code>revert</code> stop with an error.</div>
+          </li>
+          <li>
+            <div><strong>Direct pointer addressing:</strong> All commits are stored centrally under <code>.mygit/commits/</code>, and every commit ID is unique. The pointer of an unchanged file only holds the ID of the commit that has a physical copy of the file (<code>sourceCommitId</code>); pointers to pointers are not allowed.</div>
+          </li>
+          <li>
+            <div><strong>Branch structure:</strong> Each branch is a pointer to a commit ID in <code>.mygit/refs/heads/&lt;branch_name&gt;</code> (along with the parent branch and fork point, used to rebuild <code>BranchTree</code>). When a branch is created, it is set to the latest commit of the source branch. Deleting or renaming branches is not part of the project.</div>
+          </li>
+          <li>
+            <div><strong>Squash merge, file-level conflicts and simple PRs:</strong> In the base project, a local merge (<code>git merge</code>) is recorded as a single-parent commit on the target branch. If a file has changed in both branches, the whole file is considered conflicted and the content of both versions (<code>ours</code> and <code>theirs</code>) is written into it. In addition, the remote supports only one open <code>pull-request</code> at a time, and it can only be accepted as a <code>Fast-Forward</code> (with no conflict checking on the remote). Line-by-line conflicts and two-parent merges are part of the bonus features.</div>
+          </li>
+          <li>
+            <div><strong>Simple conditions for push, pull and revert:</strong> <code>push</code> is allowed only when the remote has no new commits, <code>pull</code> is allowed only when the local branch has no unpushed commits, and <code>revert</code> is allowed only when the files of that commit have not changed again in later commits.</div>
+          </li>
+          <li>
+            <div><strong>File and path rules:</strong> All files are assumed to be text files, and empty folders are not recorded in commits. All paths are stored relative to the root of the Working Area, using <code>/</code> as the separator. The hidden repository folder (<code>.mygit</code>) must not be tracked, shown or deleted, and paths may not leave the project root (except the remote repository path in <code>git remote</code> and <code>git clone</code>).</div>
+          </li>
+        </ol>
+
+        <div class="sec-block page-break">
+          <h2 class="sec-title" id="s1-4" style="margin-top: 0;"><span class="sec-num">1.4</span> Allowed and Forbidden Libraries</h2>
+          <p>The examples below are for Java; their equivalents in other languages apply in the same way:</p>
+
+          <div class="callout callout-red">
+            <div class="callout-title">⛔ Forbidden</div>
+            All ready-made data structures (<code>List</code>, <code>ArrayList</code>, <code>LinkedList</code>, <code>Map</code>, <code>HashMap</code>, <code>TreeMap</code>, <code>Set</code>, <code>HashSet</code>, <code>Queue</code>, <code>Deque</code>, <code>Stack</code>, <code>Vector</code>, <code>PriorityQueue</code> and similar), ready-made sorting and searching methods (<code>Arrays.sort</code>, <code>Arrays.binarySearch</code> and the <code>Collections</code> methods) and the <code>Stream API</code>. Using the language's raw arrays is allowed.
+          </div>
+
+          <div class="callout callout-green">
+            <div class="callout-title">✅ Allowed</div>
+            Working with strings (<code>String</code> and <code>StringBuilder</code>), reading console input (<code>Scanner</code> or <code>BufferedReader</code>), all standard classes and methods for working with files and folders (<code>java.io</code> and <code>java.nio.file</code>, including <code>Files.readAllLines</code>, <code>Files.readString</code>, <code>Files.list</code> and <code>Files.walk</code>, and their equivalents in other languages), working with time (<code>java.time</code>), and the language's <code>Exception</code> classes for inheriting custom exceptions.<br /> <strong>Note:</strong> The output of file methods that return a <code>Collection</code> or <code>Stream</code> may only be consumed at the moment of reading or traversing the disk. For storing, processing, searching and sorting, it must be moved into the project's custom data structures (such as <code>MyArrayList</code> and <code>AVLTree</code>).
+          </div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">🔐 Allowed only in the Hasher and bonus features</div>
+            <strong>In the Hasher:</strong> Computing SHA-1 with the language's standard implementation (such as <code>MessageDigest</code> in Java) is allowed only inside the <code>Hasher</code> class; implementing SHA-1 by hand is not required.<br /> <strong>In the network, bot and AI bonus features:</strong> Networking, HTTP, JSON processing and concurrency libraries (such as <code>java.net</code>, <code>java.net.http</code>, <code>java.util.concurrent</code> and <code>Gson</code>) are allowed only in the code of those features, and must not replace the project's data structures. Using a build tool (<code>Maven</code> or <code>Gradle</code>) is allowed. If you are unsure whether a class or library is allowed, ask the teaching assistants before using it.
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch2">
+        <div class="chapter-banner b-blue">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">2</div>
+            <h1>Chapter 2: Software Architecture</h1>
+          </div>
+          <span class="ch-branch-pill">branch: arch/clean-layers</span>
+        </div>
+
+        <h2 class="sec-title" id="s2-1"><span class="sec-num">2.1</span> Packaging and Modular Structure</h2>
+        <p>The system architecture is designed around separation of concerns in 6 main modules (packages):</p>
+
+        
+        <div class="diagram-card">
+          <svg viewBox="0 0 740 258" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f5d78" />
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e4b94" />
+              </marker>
+            </defs>
+
+            <rect x="20" y="18" width="150" height="86" rx="10" fill="#e8eef9" stroke="#1e4b94" stroke-width="1.8" />
+            <text x="95" y="42" fill="#1e4b94" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">View</text>
+            <text x="95" y="66" fill="#17213a" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">CLI /
+              ConsoleView</text>
+            <text x="95" y="86" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="9"
+              text-anchor="middle">Command-line interface</text>
+
+            <line x1="170" y1="61" x2="225" y2="61" stroke="#1e4b94" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+            <rect x="230" y="14" width="250" height="94" rx="10" fill="#ecedfa" stroke="#4a4fa8" stroke-width="1.8" />
+            <text x="355" y="37" fill="#4a4fa8" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">Service Layer</text>
+            <text x="355" y="57" fill="#17213a" font-family="JetBrains Mono" font-size="8.6" text-anchor="middle">Branch
+              • Commit • Merge • History</text>
+            <text x="355" y="74" fill="#17213a" font-family="JetBrains Mono" font-size="8.6"
+              text-anchor="middle">Repository • Remote • Workspace</text>
+            <text x="355" y="93" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="9"
+              text-anchor="middle">Business logic and command coordination</text>
+
+            <line x1="480" y1="61" x2="565" y2="61" stroke="#1e4b94" stroke-width="2.2" stroke-dasharray="5,3"
+              marker-end="url(#arr-blue)" />
+            <rect x="492" y="41" width="60" height="16" rx="4" fill="#fff" stroke="#ccd6e6" />
+            <text x="522" y="52" fill="#1e4b94" font-family="JetBrains Mono" font-size="7.5" font-weight="700"
+              text-anchor="middle">Interface</text>
+
+            <rect x="570" y="18" width="150" height="86" rx="10" fill="#fff2ef" stroke="#f05032" stroke-width="1.8" />
+            <text x="645" y="42" fill="#f05032" font-family="JetBrains Mono" font-size="12" font-weight="700"
+              text-anchor="middle">Storage</text>
+            <text x="645" y="64" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">FileManager</text>
+            <text x="645" y="79" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">RepositoryStorage</text>
+
+            <rect x="18" y="138" width="704" height="106" rx="12" fill="#ffffff" stroke="#26719f" stroke-width="1.6"
+              stroke-dasharray="6,4" />
+            <rect x="212" y="128" width="316" height="20" rx="10" fill="#e6f1f8" stroke="#26719f" stroke-width="1.2" />
+            <text x="370" y="142" fill="#26719f" font-family="Vazirmatn, Noto Sans Arabic" font-size="9.5"
+              font-weight="800" text-anchor="middle">Independent core (no dependency on upper layers)</text>
+
+            <line x1="355" y1="108" x2="355" y2="125" stroke="#4f5d78" stroke-width="1.8" marker-end="url(#arr-dark)" />
+            <line x1="645" y1="104" x2="645" y2="135" stroke="#4f5d78" stroke-width="1.8" marker-end="url(#arr-dark)" />
+
+            <rect x="34" y="156" width="214" height="76" rx="8" fill="#f5f8fd" stroke="#2a3b63" stroke-width="1.4" />
+            <text x="141" y="176" fill="#0b1730" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Core</text>
+            <text x="141" y="196" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">TrackedFile • Commit • Branch</text>
+            <text x="141" y="211" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">Repository • Conflict • StagingArea</text>
+            <text x="141" y="224" fill="#4f5d78" font-family="JetBrains Mono" font-size="8.2"
+              text-anchor="middle">RefTable • Config • MergeState • PR</text>
+
+            <rect x="264" y="156" width="256" height="76" rx="8" fill="#e6f1f8" stroke="#26719f" stroke-width="1.4" />
+            <text x="392" y="176" fill="#26719f" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Data Structures</text>
+            <text x="392" y="197" fill="#17213a" font-family="JetBrains Mono" font-size="8.3"
+              text-anchor="middle">BranchTree • BST • AVLTree • HashMap</text>
+            <text x="392" y="214" fill="#17213a" font-family="JetBrains Mono" font-size="8.1"
+              text-anchor="middle">ArrayList • DoublyLinkedList • PriorityQueue</text>
+
+            <rect x="536" y="156" width="170" height="76" rx="8" fill="#fff4dc" stroke="#b45309" stroke-width="1.4" />
+            <text x="621" y="178" fill="#b45309" font-family="JetBrains Mono" font-size="11" font-weight="700"
+              text-anchor="middle">Algorithms</text>
+            <text x="621" y="200" fill="#17213a" font-family="JetBrains Mono" font-size="9" text-anchor="middle">Hasher
+              (SHA-1)</text>
+            <text x="621" y="217" fill="#17213a" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">DiffEngine</text>
+          </svg>
+          <div class="diagram-caption">Layered architecture diagram and the allowed dependency direction between the system's 6 main modules</div>
+        </div>
+
+        <table class="gh-table keep-together">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Module (package)</th>
+              <th>Main components and classes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-mono">Core</td>
+              <td><code>TrackedFile</code>, <code>Commit</code>, <code>Branch</code>, <code>Repository</code>, <code>Conflict</code>, <code>StagingArea</code>, <code>RefTable</code> / <code>Config</code>, <code>PullRequest</code> / <code>MergeState</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">Service</td>
+              <td><code>BranchService</code>, <code>CommitService</code>, <code>MergeService</code>, <code>RepositoryService</code>, <code>HistoryService</code>, <code>RemoteService</code>, <code>WorkspaceService</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">View</td>
+              <td><code>CLI</code> / <code>ConsoleView</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">Data Structures</td>
+              <td><code>BranchTree</code>, <code>MyArrayList</code>, <code>MyLinkedList</code> (doubly linked), <code>MyPriorityQueue</code>, <code>MyHashMap</code>, <code>BST</code>, <code>AVLTree</code> — plus the optional structures <code>MyStack</code> and <code>FileTree</code> (for the bonus features)</td>
+            </tr>
+            <tr>
+              <td class="td-mono">Storage</td>
+              <td><code>FileManager</code> / <code>RepositoryStorage</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">Algorithms</td>
+              <td><code>Hasher</code>, <code>DiffEngine</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s2-2"><span class="sec-num">2.2</span> Architecture Principles and Requirements</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 26%;">Principle</th>
+                <th>Requirements</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>One-way dependency</strong></td>
+                <td>The <code>View</code> layer may only communicate with <code>Service</code>; direct access to <code>Core</code>, <code>Storage</code> or the data structures is forbidden. <code>Service</code> must communicate with <code>Storage</code> only through an interface, and <code>Storage</code> may only use <code>Core</code> and <code>DataStructures</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Core isolation</strong></td>
+                <td>The <code>Core</code>, <code>DataStructures</code> and <code>Algorithms</code> packages must be fully independent and must have no dependency on the <code>View</code>, <code>Service</code> and <code>Storage</code> layers.</td>
+              </tr>
+              <tr>
+                <td><strong>Single responsibility (SRP)</strong></td>
+                <td>The responsibilities of classes and services must be fully separated.</td>
+              </tr>
+              <tr>
+                <td><strong>Open/closed principle (OCP)</strong></td>
+                <td>Modules such as <code>DiffEngine</code>, <code>Hasher</code> and the services must be designed so that new algorithms or bonus features can be added with minimal changes to the base code.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch3">
+        <div class="chapter-banner b-green">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">3</div>
+            <h1>Chapter 3: Custom Data Structures</h1>
+          </div>
+          <span class="ch-branch-pill">pkg: datastructures</span>
+        </div>
+
+        <h2 class="sec-title" id="s3-1"><span class="sec-num">3.1</span> Required Data Structures</h2>
+        <p>All of the following structures must be implemented from scratch in the <code>datastructures</code> package and used in the specified parts of the system:</p>
+
+        <table class="gh-table table-compact keep-together">
+          <thead>
+            <tr>
+              <th style="width: 21%;">Data structure</th>
+              <th style="width: 39%;">Use in the system</th>
+              <th style="width: 40%;">Key implementation notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-mono">MyArrayList</td>
+              <td>Managing dynamic lists (the list of conflicted files, the output of <code>status</code> and <code>ls-files</code>, and the sorted input list of the <code>Hasher</code>)</td>
+              <td>Dynamic array with automatic resizing</td>
+            </tr>
+            <tr>
+              <td class="td-mono">MyHashMap</td>
+              <td>Branch reference table (<code>RefTable</code>) and recording visited nodes in algorithms</td>
+              <td>Key–value mapping with a custom hash function and collision handling</td>
+            </tr>
+            <tr>
+              <td><code style="color:#1e4b94;font-weight:700;">MyLinkedList</code><br /><span class="badge badge-blue">Doubly linked</span></td>
+              <td>Holding the chain of each branch's own commits (from the fork point to that branch's <code>HEAD</code>) inside the matching node of <code>BranchTree</code>, for traversal in <code>log</code></td>
+              <td>Implemented as a doubly linked list; each node only holds a reference (<code>Reference</code> or <code>commit_id</code>) to the commit object stored in the <code>BST</code>, so that shared commits are not duplicated. A new commit is inserted at the end (<code>Tail</code>), and <code>log</code> traverses from the end to the beginning (newest to oldest).</td>
+            </tr>
+            <tr>
+              <td class="td-mono">MyPriorityQueue</td>
+              <td>Ranking the results of <code>git search</code> by score and keyword frequency</td>
+              <td>Max-heap implementation</td>
+            </tr>
+            <tr>
+              <td class="td-mono">BranchTree</td>
+              <td>Holding the tree structure of branches, their parent–child relationships and each branch's doubly linked list; listing branches in <code>git branch</code> with no argument</td>
+              <td>Each node contains the branch name, the parent branch, the fork-point commit ID (<code>forkCommitId</code>) and a doubly linked <code>MyLinkedList</code> of that branch's own commits (graphical tree display in the console is part of bonus feature 10).</td>
+            </tr>
+            <tr>
+              <td class="td-mono">BST</td>
+              <td>Holding the single reference and global index of all repository commits by <code>commit_id</code>, and global traversal without duplicates in <code>git search</code></td>
+              <td>Each commit object is stored exactly once in the <code>BST</code>; fast lookup in <code>show</code>, <code>checkout</code> and <code>revert</code>, following <code>parentHash</code> (in <code>LCA</code> and <code>Detached HEAD</code>), detecting new commits in <code>push</code>/<code>pull</code>, and full search of commit messages in <code>search</code></td>
+            </tr>
+            <tr>
+              <td class="td-mono">AVLTree</td>
+              <td>Holding the file list of each commit and the staging area, keyed by file path</td>
+              <td>Guaranteed balance through rotations and the balance factor, for searching and comparing in <code>O(log n)</code> time</td>
+            </tr>
+            <tr>
+              <td><code style="color:#4a4fa8;">MyStack</code><span class="badge badge-green">Bonus</span></td>
+              <td>Holding the history of operations for the <code>Undo</code> mechanism</td>
+              <td>Required only if bonus feature 3 is implemented</td>
+            </tr>
+            <tr>
+              <td><code style="color:#4a4fa8;">FileTree</code><span class="badge badge-green">Bonus</span></td>
+              <td>Displaying the hierarchy of folders and files in the <code>tree</code> command</td>
+              <td>Required only if the console file management bonus feature is implemented</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-blue">
+          <div class="callout-title">💾 Saving and Rebuilding Structures on Disk</div>
+          The main source of data is the files in the <code>.mygit</code> folder on disk. When the program starts, the global <code>BST</code> of commits is first rebuilt from the <code>commits/</code> folder. Then <code>BranchTree</code> (along with each branch's own doubly linked list, referencing commits in the <code>BST</code>), <code>RefTable</code> and the <code>AVLTree</code> of the <code>staging</code> area are rebuilt from disk. After every command that changes the repository state, the changes are saved to disk. The format of metadata files is up to you, but a human-readable text format is recommended.
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s3-2"><span class="sec-num">3.2</span> Analysis and Evaluation Requirements</h2>
+          <p>The attached PDF file (final project report) must include a technical analysis covering the following:</p>
+          <ul class="git-list">
+            <li><strong>Time complexity:</strong> The order of growth (big <code>O</code>) of the main operations (insert, delete, search and access) of each structure in the best, average and worst case.</li>
+            <li><strong>Space complexity:</strong> The memory used by each structure in terms of the number of elements (<code>n</code>).</li>
+            <li><strong>Handling edge cases:</strong> Analysis of how the structures behave in cases such as an empty container, a full array, key collisions in the hash table, and an AVL tree going out of balance.</li>
+            <li><strong>Analysis of the main commands:</strong> The time complexity of <code>git add</code>, <code>git status</code>, <code>git commit</code>, <code>git checkout</code> and <code>git merge</code> in terms of the number of files (<code>f</code>) and the number of traversed commits (<code>c</code>).</li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch4">
+        <div class="chapter-banner b-purple">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">4</div>
+            <h1>Chapter 4: Storage Model and Repository Structure</h1>
+          </div>
+          <span class="ch-branch-pill">dir: .mygit/</span>
+        </div>
+
+        <p>The storage system is based on a central commit store, pointer-based branches (refs) and smart snapshots. This keeps every file of the project accessible in every commit while avoiding duplicate copies of unchanged files.</p>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-1"><span class="sec-num">4.1</span> Repository Directory Structure (<code>.mygit</code>)</h2>
+          <p>Running <code>git init</code> creates the hidden <code>.mygit</code> directory in the root of the Working Area (the name <code>.mygit</code> was chosen on purpose to avoid clashing with a real <code>.git</code> folder):</p>
+
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                  class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+              <span class="terminal-title">repository-layout — .mygit/</span>
+            </div>
+            <table class="tree-table">
+              <tr>
+                <td class="tree-path"><span class="tc-dir">&lt;Working Area&gt;/</span></td>
+                <td class="tree-desc">The working area, containing the project's current files and folders</td>
+              </tr>
+              <tr>
+                <td class="tree-path">└── <span class="tc-dir">.mygit/</span></td>
+                <td class="tree-desc">Hidden directory of the version control repository</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">HEAD</span></td>
+                <td class="tree-desc">The text <code>ref: &lt;branch_name&gt;</code> in normal mode, or a commit ID in Detached HEAD</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">config</span></td>
+                <td class="tree-desc">User name and email (<code>register</code>) and the remote repository path (<code>remote</code>)</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-file">MERGE_STATE</span></td>
+                <td class="tree-desc">Only during an unfinished merge: source branch, base commit, latest source commit and list of conflicted files</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">staging/</span></td>
+                <td class="tree-desc">Copies of staged files, along with a list of paths, change types (<code>ADDED</code> / <code>MODIFIED</code> / <code>DELETED</code>) and hashes</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">refs/heads/</span><span
+                    class="tc-file">&lt;branch&gt;</span></td>
+                <td class="tree-desc">ID of the branch's latest commit + parent branch / fork point info (to rebuild <code>BranchTree</code>)</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="tc-dir">commits/</span><span
+                    class="tc-dir">&lt;commit_id&gt;/</span></td>
+                <td class="tree-desc">Metadata file, the commit's file list (copies or pointers) and the <code>files/</code> subfolder</td>
+              </tr>
+              <tr>
+                <td class="tree-path">&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="tc-dir">pull-requests/</span></td>
+                <td class="tree-desc">Remote repository only: stores pull requests (Section 6.2)</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-2"><span class="sec-num">4.2</span> Smart Snapshot Mechanism (Copying Changes and Pointers)</h2>
+          <ul class="git-list">
+            <li><strong>Changed or new files:</strong> A physical copy is stored in the <code>files/</code> folder of that commit.</li>
+            <li><strong>Unchanged files:</strong> No new copy is made. Instead, the commit's file list records a pointer holding the commit ID (<code>commit_id</code>) of the file's latest physical copy. If the file was already a pointer in the previous commit, the same pointer is carried over unchanged, so no pointer chain is created.</li>
+            <li><strong>Deleted files:</strong> A file recorded as <code>DELETED</code> in staging is not included in the new commit's file list.</li>
+            <li><strong>Restoring state:</strong> To go back to any commit, the files copied in that commit and the files reachable through pointers are loaded into the Working Area together. Files outside that commit's file list are not part of it.</li>
+          </ul>
+
+          
+
+          <div class="diagram-card">
+            <svg viewBox="0 -14 720 170" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4fa8" />
+                </marker>
+              </defs>
+
+              <rect x="24" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#1e4b94" stroke-width="1.6" />
+              <rect x="24" y="16" width="200" height="28" rx="9" fill="#1e4b94" />
+              <text x="124" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C1 (3f2a9c1)</text>
+              <rect x="38" y="54" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="124" y="69" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → [Physical Copy]</text>
+              <rect x="38" y="82" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="124" y="97" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt → [Physical Copy]</text>
+              <text x="124" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">Initial commit (direct copy)</text>
+
+              <rect x="260" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#4a4fa8" stroke-width="1.6" />
+              <rect x="260" y="16" width="200" height="28" rx="9" fill="#4a4fa8" />
+              <text x="360" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C2 (5c7b2f9)</text>
+              <rect x="274" y="54" width="172" height="22" rx="5" fill="#ecedfa" stroke="#4a4fa8" />
+              <text x="360" y="69" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → Pointer(C1)</text>
+              <rect x="274" y="82" width="172" height="22" rx="5" fill="#e6f1f8" stroke="#26719f" />
+              <text x="360" y="97" fill="#26719f" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt → [New Copy v2]</text>
+              <text x="360" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">Only b.txt changed</text>
+
+              <rect x="496" y="16" width="200" height="122" rx="9" fill="#ffffff" stroke="#f05032" stroke-width="1.6" />
+              <rect x="496" y="16" width="200" height="28" rx="9" fill="#f05032" />
+              <text x="596" y="34" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="700"
+                text-anchor="middle">Commit C3 (9e14b07)</text>
+              <rect x="510" y="54" width="172" height="22" rx="5" fill="#ecedfa" stroke="#4a4fa8" />
+              <text x="596" y="69" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">a.txt → Pointer(C1)</text>
+              <rect x="510" y="82" width="172" height="22" rx="5" fill="#fdeceb" stroke="#c4262e"
+                stroke-dasharray="3,2" />
+              <text x="596" y="97" fill="#c4262e" font-family="JetBrains Mono" font-size="9" font-weight="600"
+                text-anchor="middle">b.txt (DELETED — not listed)</text>
+              <text x="596" y="126" fill="#6a7794" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+                text-anchor="middle">Points directly to C1 (no chain)</text>
+
+              <path d="M 274 69 L 214 69" stroke="#4a4fa8" stroke-width="1.8" stroke-dasharray="4,2"
+                marker-end="url(#arr-p)" />
+              <path
+                d="M 510 60 L 486 60 Q 478 60, 478 52 L 478 6 Q 478 -2, 470 -2 L 250 -2 Q 242 -2, 242 6 L 242 52 Q 242 60, 234 60 L 214 60"
+                stroke="#4a4fa8" stroke-width="1.8" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-p)" />
+            </svg>
+            <div class="diagram-caption">Smart snapshot mechanism: pointers address the commit holding the physical copy directly (no pointer chains)</div>
+          </div>
+        </div>
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-3"><span class="sec-num">4.3</span> Core Entities and References</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 22%;">Entity / part</th>
+                <th>Description and main fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-mono">TrackedFile</td>
+                <td>Represents each tracked file in a commit, including: the path relative to the Working Area root (the <code>AVLTree</code> key), the content hash (<code>hash</code>, used to detect changes in <code>add</code>, <code>status</code> and <code>merge</code>) and the content source — a physical copy in <code>files/</code> of the same commit, or a pointer (<code>sourceCommitId</code>) to <code>commits/&lt;sourceCommitId&gt;/files/</code>. The file list of each commit is managed with an <code>AVLTree</code>.</td>
+              </tr>
+              <tr>
+                <td class="td-mono">Commit</td>
+                <td>Commit ID (<code>hash</code>), pointer to the previous commit (<code>parentHash</code>; empty for the repository's first commit), author name and email (<code>author</code>), creation time (<code>timestamp</code> in milliseconds) and commit message (<code>message</code>).</td>
+              </tr>
+              <tr>
+                <td class="td-mono">RefTable</td>
+                <td>Implemented as <code>MyHashMap&lt;String, String&gt;</code>, with the branch name as the key and the hash of its latest commit as the value; updated on disk with every commit.</td>
+              </tr>
+              <tr>
+                <td><strong><code>HEAD</code> state</strong></td>
+                <td>A reference to the active branch (such as <code>ref: main</code>) in normal mode, or the commit hash itself in Detached HEAD mode.</td>
+              </tr>
+              <tr>
+                <td class="td-mono">StagingArea</td>
+                <td>The list of staging area entries, including path, change type (<code>ADDED</code>, <code>MODIFIED</code> or <code>DELETED</code>) and content hash; managed with an <code>AVLTree</code> keyed by file path.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s4-4"><span class="sec-num">4.4</span> Hashing Algorithm (<code>Hasher</code>)</h2>
+          <p>Detecting changes in file content and generating unique 40-character commit IDs is done only by the <code>Hasher</code> module in the <code>algorithms</code> package, using the <strong>SHA-1</strong> algorithm (the language's standard SHA-1 implementation may be used only inside this class):</p>
+          <ul class="git-list">
+            <li><strong>Hash input format:</strong> A header (<code>Header = type + " " + size + "\0"</code>) combined with the byte content; <code>type</code> is <code>blob</code> for files and <code>commit</code> for commits.</li>
+            <li><strong>Commit hash input:</strong> The commit metadata, including <code>parentHash</code>, the full list of the commit's files as (path, content hash) pairs sorted by path, <code>author</code>, <code>timestamp</code> and <code>message</code>.</li>
+            <li><strong>No redundancy:</strong> Before copying a file into a new commit, its content hash is compared with the previous commit; if it is the same, only a pointer is recorded. Also, in <code>git add</code>, if a file's hash equals the version in the latest commit, it is not staged (and its existing staging entry, if any, is removed).</li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch5">
+        <div class="chapter-banner b-blue">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">5</div>
+            <h1>Chapter 5: Guide to Basic Commands and Synchronization</h1>
+          </div>
+          <span class="ch-branch-pill">cli: core &amp; remote</span>
+        </div>
+
+        <div class="callout callout-blue">
+          <div class="callout-title">⌨️ General Rules of the Interactive CLI</div>
+          <strong>Running the program:</strong> The program receives a folder path as its input argument (the current folder if no argument is given); this folder is the root of the Working Area. Users create, edit and delete files in this folder through File Explorer or an editor of the operating system.<br /> <strong>Syntax and paths:</strong> All version control commands in the base project are typed with the <code>git</code> prefix (file management commands without a prefix are part of bonus feature 9). Arguments containing spaces are written inside <code>""</code>. All paths are interpreted and stored relative to the root of the Working Area (Section 1.3, assumption 8).<br /> <strong>General commands and preconditions:</strong> <code>help</code> (shows the list and syntax of commands) and <code>exit</code> (exits the program). All <code>git</code> commands except <code>init</code> and <code>clone</code> stop with a suitable error before the repository is set up. An unknown command or invalid syntax only gets a suitable error message (general command help is available through <code>help</code>).
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-1"><span class="sec-num">5.1</span> Repository Setup and Configuration (<code>init</code>, <code>register</code>)</h2>
+          <table class="gh-table keep-together">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Command</th>
+                <th style="width: 28%;">Input format</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>init</strong></td>
+                <td class="td-mono">git init</td>
+                <td>Creates the <code>.mygit</code> folder with the <code>staging</code>, <code>commits</code> and <code>refs/heads</code> subfolders, sets <code>HEAD</code> to <code>main</code>, and initializes <code>BranchTree</code> and <code>RefTable</code>. No initial commit is created. Running it again on an existing repository stops with an error.</td>
+              </tr>
+              <tr>
+                <td><strong>register</strong></td>
+                <td class="td-mono">git register &lt;name&gt; &lt;email&gt;</td>
+                <td>Saves the user's name and email in the <code>config</code> file, to be recorded as the <code>author</code> of commits. A name containing spaces is written inside <code>""</code>, and the email must contain <code>@</code>. Running <code>commit</code> before <code>register</code> stops with an error.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="sec-title page-break" id="s5-2"><span class="sec-num">5.2</span> Tracking Changes and Recording Snapshots (<code>add, rm, ls-files, status, commit, restore</code>)</h2>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git add</span> <span class="arg">&lt;path | .&gt;</span></span>
+            <span class="badge badge-green">Staging</span>
+          </div>
+          <div class="cmd-body">For every file under the given path (a file, a folder recursively, or <code>.</code> for the whole Working Area), the hash is computed. If it differs from the latest commit, the file is copied into the <code>staging</code> folder and its entry (<code>ADDED</code> or <code>MODIFIED</code>) is added or updated in the staging area's <code>AVLTree</code>. Tracked files that were deleted under that path are recorded as <code>DELETED</code>.</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git rm</span> <span class="arg">&lt;file_path&gt;</span></span>
+            <span class="badge badge-red">Delete</span>
+          </div>
+          <div class="cmd-body">Physically deletes the file from the Working Area and records its deletion (<code>DELETED</code>) in staging. If the file exists only in staging (a new file), it is just removed from staging and the Working Area. Running it on a file that is neither in the latest commit nor in staging stops with an error.</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git ls-files</span></span>
+            <span class="badge badge-blue">Tracked</span>
+          </div>
+          <div class="cmd-body">Shows the list of tracked files: the files of the current branch's latest commit plus <code>staged</code> files (excluding files whose deletion has been <code>stage</code>d).</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git status</span></span>
+            <span class="badge badge-blue">Inspect</span>
+          </div>
+          <div class="cmd-body">
+            Shows the current branch name (or the commit ID in Detached HEAD) and the state of any unfinished merge, along with a three-way comparison of the Working Area, the <code>AVLTree</code> of the <code>staging</code> area and the latest commit (<code>HEAD</code>) in four groups:
+            <ul>
+              <li><strong>Staged (ready to commit):</strong> All entries in the <code>AVLTree</code> of the <code>staging</code> area, of type <code>new</code>, <code>modified</code> or <code>deleted</code>.</li>
+              <li><strong>Modified (changed but not staged):</strong> Working Area files whose hash differs from the reference version (the <code>staged</code> version if there is one, otherwise the latest commit; a file edited after <code>add</code> appears in both <code>Staged</code> and <code>Modified</code>).</li>
+              <li><strong>Deleted (deleted but not staged):</strong> Files in the reference version (a non-deletion <code>staging</code> entry or the latest commit) that have been deleted from the Working Area.</li>
+              <li><strong>Untracked:</strong> New files in the Working Area (except <code>.mygit</code>) that are recorded neither in the latest commit nor in <code>staging</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">-m
+                "&lt;message&gt;"</span></span>
+            <span class="badge badge-green">Snapshot</span>
+          </div>
+          <div class="cmd-body">Checks that <code>staging</code> is not empty, the user details are registered, the repository is not in Detached HEAD and there is no unfinished merge. It then generates a unique ID and creates <code>.mygit/commits/&lt;commit_id&gt;/</code>, copying changed files into <code>files/</code>, recording pointers for unchanged files and removing <code>DELETED</code> files from the list. Finally, the commit object is added to the global <code>BST</code>, a reference to it is appended to the end of the active branch's doubly linked list (<code>MyLinkedList</code>) in <code>BranchTree</code>, <code>RefTable</code> and the branch file are updated, and <code>staging</code> is cleared.</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git restore</span> <span class="arg">[--staged]
+                &lt;file_path&gt;</span></span>
+            <span class="badge badge-amber">Revert Local</span>
+          </div>
+          <div class="cmd-body">
+            <ul>
+              <li><strong>Without an option:</strong> Discards local changes to the file in the Working Area; it is restored to the staged version if the file is in staging, otherwise to the version in the current branch's latest commit.</li>
+              <li><strong>With <code>--staged</code>:</strong> Removes the file from staging (from the <code>AVLTree</code> and the staging folder) without changing its content in the Working Area.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-3"><span class="sec-num">5.3</span> History Traversal and Basic Search (<code>log, show, search</code>)</h2>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git log</span></span><span
+                class="badge badge-blue">Doubly LinkedList</span></div>
+            <div class="cmd-body">Shows the history of reachable commits from newest to oldest (ID, author, time and message); if the repository has no commits, <code>No commits yet</code> is printed.
+              <ul>
+                <li><strong>Normal mode (on a branch):</strong> Traverses the active branch's doubly linked list (<code>MyLinkedList</code>) from the end to the beginning. On reaching the beginning of the list, it uses <code>forkCommitId</code> to jump to the matching node in the parent branch's list in <code>BranchTree</code>, and continues until the repository's first commit (without repeating shared commits). If the parent branch has no commits of its own (its list is empty), it keeps moving up to higher ancestors in <code>BranchTree</code> until it finds the branch that contains <code>forkCommitId</code>.</li>
+                <li><strong><code>Detached HEAD</code> mode:</strong> Traverses directly from the current commit by following the <code>parentHash</code> chain and fetching each commit from the <code>BST</code>, until it reaches the repository's first commit (empty <code>parentHash</code>).</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git show</span> <span
+                  class="arg">&lt;commit_id&gt;</span></span><span class="badge badge-blue">BST Lookup</span></div>
+            <div class="cmd-body">Quickly fetches the commit from the <code>BST</code> and shows its full metadata along with the list of files changed in that commit (files copied in the commit itself and files deleted relative to its parent). An invalid ID stops with an error.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git search</span> <span
+                  class="arg">"&lt;keyword&gt;"</span></span><span class="badge badge-purple">BST + Max-Heap</span>
+            </div>
+            <div class="cmd-body">Traverses the repository's whole <code>BST</code> to search for the given phrase in the messages of all commits (without duplicates), scores results by the number of keyword occurrences, and sorts them with <code>MyPriorityQueue</code> (max-heap) from most to least relevant (for equal scores, newest to oldest). <em>(Note: ultra-fast prefix search with <code>MyTrie</code> is part of the bonus features.)</em></div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s5-4"><span class="sec-num">5.4</span> Basic Remote Synchronization (<code>remote, clone, push, pull</code>)</h2>
+          <p>In the base project, a local folder on the file system acts as a simulated remote repository:</p>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git remote</span> <span
+                  class="arg">&lt;remote_path&gt;</span></span><span class="badge badge-blue">Config</span></div>
+            <div class="cmd-body">Saves the remote folder path in the <code>config</code> file. If the target folder does not exist or is empty, the remote repository structure (only a <code>.mygit</code> folder, with no Working Area) is created on the first <code>push</code>. Running <code>push</code> or <code>pull</code> without a registered remote stops with an error.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git clone</span> <span
+                  class="arg">&lt;remote_path&gt; &lt;local_path&gt;</span></span><span
+                class="badge badge-green">Clone</span></div>
+            <div class="cmd-body">Fully copies the source repository to the target path (which must not exist or must be empty), registers the source address as the <code>remote</code>, loads the files of the latest commit of the <code>main</code> branch into the Working Area, and moves the CLI session into the new repository.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git push</span> <span
+                  class="arg">&lt;branch_name&gt;</span></span><span class="badge badge-purple">Sync Out</span></div>
+            <div class="cmd-body">Finds the new commits by walking <code>parentHash</code> backward from the local branch's latest commit until it reaches a commit that exists in the remote's <code>BST</code> (or the first commit), copies all of them into the remote's <code>commits/</code> (to avoid invalid pointers), and updates <code>refs/heads/&lt;branch_name&gt;</code> on the remote. If the branch's latest commit on the remote does not exist in the local history, <code>push</code> is rejected with an error.</div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git pull</span> <span
+                  class="arg">&lt;branch_name&gt;</span></span><span class="badge badge-green">Sync In</span></div>
+            <div class="cmd-body">Receives the branch's new commits from the remote, adds them to the local <code>BST</code>, and appends references to them to the matching branch's doubly linked list (<code>MyLinkedList</code>) in <code>BranchTree</code> (if the branch does not exist locally, it is created). If the received branch is the active branch (<code>HEAD</code>), the Working Area files are updated as well. <strong>Preconditions:</strong> a fully clean Working Area and <code>staging</code> (no <code>Staged</code>, <code>Modified</code>, <code>Deleted</code> or <code>Untracked</code> files) and no unpushed commits on the local branch.</div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch6">
+        <div class="chapter-banner b-purple">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">6</div>
+            <h1>Chapter 6: Branching, Merging and Reverting</h1>
+          </div>
+          <span class="ch-branch-pill">branch: feature → main</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s6-1"><span class="sec-num">6.1</span> Branch Management and Switching (<code>branch</code>, <code>checkout</code>)</h2>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git branch</span> <span
+                  class="arg">[&lt;branch_name&gt;]</span></span><span class="badge badge-purple">BranchTree</span>
+            </div>
+            <div class="cmd-body">
+              <ul>
+                <li>Creates a new node in <code>BranchTree</code> as a child of the active branch (with <code>forkCommitId</code> set to the active branch's latest commit and an empty doubly linked list), and creates the file <code>.mygit/refs/heads/&lt;branch_name&gt;</code> pointing to the active branch's latest commit (the <code>HEAD</code> file does not change; <code>checkout</code> must be run to switch).</li>
+                <li>Running <code>git branch</code> with no argument lists all branches in <code>BranchTree</code> and marks the active branch with <code>*</code> (graphical tree display of branches in the console is part of bonus feature 10).</li>
+                <li><strong>Validation:</strong> A branch name may only contain English letters, digits, <code>-</code> and <code>_</code>. Duplicate names are not allowed, and creating a branch in Detached HEAD or before the first commit stops with an error.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git checkout</span> <span
+                  class="arg">&lt;branch_name | commit_id&gt;</span></span><span class="badge badge-blue">Switch</span>
+            </div>
+            <div class="cmd-body">
+              <ul>
+                <li><strong>Preconditions:</strong> A fully clean Working Area and staging (no <code>Staged</code>, <code>Modified</code>, <code>Deleted</code> or <code>Untracked</code> files) and no unfinished merge.</li>
+                <li>Removes the current commit's tracked files from the Working Area and fully loads the files of the target commit (both copies and pointers). Folders that become empty are removed.</li>
+                <li>Updates the <code>HEAD</code> file to the target branch name (or to the commit ID in Detached HEAD mode).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec-title page-break" id="s6-2"><span class="sec-num">6.2</span> Basic Merge Mechanism (<code>merge</code>) and Pull Requests (<code>pull-request</code>)</h2>
+        <p>In the base project, merging is done as a <strong>squash merge</strong>, recorded as a new single-parent commit on the target branch:</p>
+
+        
+        <div class="diagram-card" style="padding:10px 14px;margin:10px 0 12px 0;">
+          <svg viewBox="0 0 720 144" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a4fa8" />
+              </marker>
+            </defs>
+            <line x1="70" y1="46" x2="620" y2="46" stroke="#1e4b94" stroke-width="3.5" />
+            <path d="M 190 46 C 235 46, 235 106, 285 106 L 450 106" stroke="#26719f" stroke-width="3.5" fill="none" />
+            <path d="M 450 106 C 510 106, 530 62, 576 50" stroke="#4a4fa8" stroke-width="2.2" stroke-dasharray="5,4"
+              fill="none" marker-end="url(#arr-m)" />
+
+            <circle cx="85" cy="46" r="10" fill="#ffffff" stroke="#1e4b94" stroke-width="3.5" />
+            <circle cx="190" cy="46" r="13" fill="#fff4dc" stroke="#b45309" stroke-width="3.5" />
+            <circle cx="370" cy="46" r="10" fill="#ffffff" stroke="#1e4b94" stroke-width="3.5" />
+            <circle cx="590" cy="46" r="13" fill="#4a4fa8" stroke="#ffffff" stroke-width="3" />
+
+            <circle cx="315" cy="106" r="10" fill="#ffffff" stroke="#26719f" stroke-width="3.5" />
+            <circle cx="445" cy="106" r="10" fill="#e6f1f8" stroke="#26719f" stroke-width="3.5" />
+
+            <text x="85" y="25" fill="#4f5d78" font-family="JetBrains Mono" font-size="9" text-anchor="middle">C0</text>
+            <text x="190" y="22" fill="#b45309" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">LCA (Base)</text>
+            <text x="370" y="25" fill="#1e4b94" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">main (Target)</text>
+            <text x="590" y="22" fill="#4a4fa8" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">Squash Commit</text>
+            <text x="590" y="76" fill="#4f5d78" font-family="Vazirmatn, Noto Sans Arabic" font-size="8.5"
+              text-anchor="middle">Single parent (parent = Target)</text>
+
+            <text x="315" y="132" fill="#4f5d78" font-family="JetBrains Mono" font-size="9"
+              text-anchor="middle">F1</text>
+            <text x="445" y="132" fill="#26719f" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
+              text-anchor="middle">feature (Source)</text>
+          </svg>
+          <div class="diagram-caption">The three-way comparison with the base commit (LCA) and the single-parent merge commit (squash merge) on the target branch</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git merge</span> <span
+                class="arg">&lt;source_branch&gt;</span></span><span class="badge badge-purple">3-Way Squash</span>
+          </div>
+          <div class="cmd-body">
+            <ul>
+              <li><strong>Preconditions:</strong> A fully clean Working Area and <code>staging</code> (no <code>Staged</code>, <code>Modified</code>, <code>Deleted</code> or <code>Untracked</code> files), not in Detached HEAD, no unfinished merge, and a source branch different from the current branch.</li>
+              <li><strong>Finding the common ancestor (LCA):</strong> The base commit is found with the algorithm in Section 7.1 (walking <code>parentHash</code> with a <code>MyHashMap</code>). If the base commit is the source branch's latest commit, <code>Already up to date</code> is shown and the operation ends.</li>
+              <li><strong>Three-way file comparison (two steps, keeping <code>baseHash</code>):</strong> First, the source branch's changes relative to the base commit (<code>LCA</code>) are extracted; then this output is compared with the target branch (<code>HEAD</code>):
+                <ul>
+                  <li><strong>Step 1 (extracting the source's changes relative to the <code>LCA</code>):</strong> By comparing the source branch's <code>AVLTree</code> with the <code>LCA</code>, only the added (<code>ADDED</code>), modified (<code>MODIFIED</code>) or deleted (<code>DELETED</code>) files are extracted, together with the base hash (<code>baseHash</code> in the <code>LCA</code>; empty for <code>ADDED</code>) and the <code>sourceHash</code> (files unchanged in the source automatically keep the target branch's version).</li>
+                  <li><strong>Step 2 (comparing the output with the target branch):</strong> For each extracted item, its state in the target branch's <code>AVLTree</code> is checked. If the target is untouched relative to <code>baseHash</code> (no file for <code>ADDED</code>, or the target hash equals <code>baseHash</code> for <code>MODIFIED</code>/<code>DELETED</code>), the source change is applied without a conflict. If the target has reached exactly the same result (the target hash equals <code>sourceHash</code>, or the file is missing in both for <code>DELETED</code>), that result is kept without a conflict. Otherwise, a conflict is reported.</li>
+                </ul>
+              </li>
+              <li><strong>Recording the merge commit:</strong> If there are no conflicts, the changes are applied to the Working Area and a single-parent commit is recorded (with <code>parentHash</code> equal to the target branch's latest commit) with the default message <code>Merge branch '&lt;source&gt;' into '&lt;target&gt;'</code>. Files added or changed from the source branch must be stored as physical copies in the merge commit's <code>files/</code> (pointers to the source branch's commits are not allowed).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git merge</span> <span
+                class="arg">--abort</span></span><span class="badge badge-red">Abort</span></div>
+          <div class="cmd-body">Cancels an unfinished merge by restoring the Working Area and staging to the target branch's latest commit and deleting the <code>MERGE_STATE</code> file. Running it without an unfinished merge stops with an error.</div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git pull-request</span></span><span
+              class="badge badge-green">Pull Request</span></div>
+          <div class="cmd-body">
+            Manages pull requests on the remote repository. In the base project, <strong>at most one request with <code>OPEN</code> status</strong> is supported at a time, and no conflict checking is done on the remote side:
+            <ul>
+              <li><strong>Creating a request (<code>git pull-request &lt;source_branch&gt; &lt;target_branch&gt; -m "&lt;title&gt;"</code>):</strong> Creates a pull request with a unique numeric ID and <code>OPEN</code> status in the remote repository's <code>pull-requests/</code> folder. <em>Preconditions:</em> both branches must already be <code>push</code>ed to the remote and be different, there must be no other <code>OPEN</code> request on the remote, and the latest commit of the target branch (<code>target_branch</code>) must be in the history (<code>parentHash</code>) of the source branch (<code>source_branch</code>). This is the <code>Fast-Forward</code> condition: no new commit has been made on the target branch since the source branch forked. Otherwise, the operation stops with an error.</li>
+              <li><strong>Listing and rejecting (<code>git pull-request --list</code> and <code>git pull-request --reject &lt;id&gt;</code>):</strong> Shows the list of all requests (ID, title, branches and status), and rejects an <code>OPEN</code> request by changing its status to <code>REJECTED</code>.</li>
+              <li><strong>Accepting (<code>git pull-request --accept &lt;id&gt;</code>):</strong> Checks that the request is <code>OPEN</code> and that the <code>Fast-Forward</code> condition still holds (the current latest commit of <code>target_branch</code> is in the history of <code>source_branch</code>). If it holds, the pointer <code>refs/heads/&lt;target_branch&gt;</code> on the remote is moved directly to the latest commit of <code>source_branch</code>, with no conflict check and no new commit, and the request status changes to <code>MERGED</code>. If the <code>Fast-Forward</code> condition is violated, the operation stops with an error (diverged branches must be merged in the local repository and then <code>push</code>ed).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sec-block page-break">
+          <h2 class="sec-title" id="s6-3" style="margin-top:0;"><span class="sec-num">6.3</span> Detecting and Resolving Conflicts (<code>conflict resolve</code>)</h2>
+          <p>When a conflict occurs during <code>merge</code>, the non-conflicting files are applied to the Working Area and staged, the commit is put on hold, and <code>DiffEngine</code> writes the full content of both versions into each conflicted file as follows:</p>
+
+          <div class="conflict-box">
+            <div class="cf-ours-h">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours</div>
+            <div class="cf-ours-b">(content of the version in the current branch)</div>
+            <div class="cf-sep">=======</div>
+            <div class="cf-theirs-b">(content of the version in the source branch)</div>
+            <div class="cf-theirs-h">&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs</div>
+          </div>
+
+          <p>In a delete/modify conflict, the section for the deleted version stays empty. The merge state is saved in <code>.mygit/MERGE_STATE</code> so that it is not lost if the program is closed, and until the merge is finished, <code>commit</code>, <code>checkout</code>, <code>merge</code> and <code>push</code> are not allowed. An error message is shown with the list of conflicted files, and the user resolves each file with the following command:</p>
+
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git conflict resolve</span> <span
+                  class="arg">&lt;file_path&gt; --use &lt;ours | theirs | manual&gt;</span></span><span
+                class="badge badge-amber">Resolve</span></div>
+            <div class="cmd-body">
+              <ul>
+                <li><strong><code>ours</code>:</strong> Keeps the current (target) branch's version.</li>
+                <li><strong><code>theirs</code>:</strong> Replaces it with the source branch's version.</li>
+                <li><strong><code>manual</code>:</strong> Accepts the version edited by hand in the Working Area; if any conflict marker remains, the operation stops with an error.</li>
+              </ul>
+              <p style="margin-top:8px;margin-bottom:0;">With the <code>ours</code> and <code>theirs</code> options, if the chosen version is "deleted", the file is removed from the Working Area. A resolved file is staged automatically. Running this command without an unfinished merge, or on a file that is not conflicted, stops with an error. After the last conflicted file is resolved, the merge commit is recorded automatically with the message <code>Merge branch '&lt;source&gt;' into '&lt;target&gt;'</code> and the <code>MERGE_STATE</code> file is deleted.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s6-4"><span class="sec-num">6.4</span> Safe History Reversal (<code>revert</code>)</h2>
+          <div class="cmd-card">
+            <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git revert</span> <span
+                  class="arg">&lt;commit_id&gt;</span></span><span class="badge badge-amber">Safe Undo</span></div>
+            <div class="cmd-body">
+              Without erasing earlier history, reverses the changes of commit <code>&lt;commit_id&gt;</code> relative to its parent (deleting added files, restoring changed files to the parent's version and recreating deleted files), and records this as a new commit with the default message <code>Revert "&lt;message&gt;"</code> at the end of the current branch.
+              <ul>
+                <li><strong>Preconditions:</strong> The commit is in the current branch's history (an ancestor of <code>HEAD</code>), the Working Area and <code>staging</code> are fully clean (no <code>Staged</code>, <code>Modified</code>, <code>Deleted</code> or <code>Untracked</code> files), and the repository is not in Detached HEAD.</li>
+                <li><strong>Limitation and condition:</strong> The existence and hash of every file changed in <code>&lt;commit_id&gt;</code> must have stayed exactly the same in the <code>HEAD</code> commit (they must not have changed again in later commits). Otherwise the operation stops with an error, because the basic revert works at whole-file level and would unintentionally erase later changes (Section 1.3, assumption 7). Running <code>revert</code> on the repository's first commit (which has no parent) means deleting all the files added in it.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch7">
+        <div class="chapter-banner b-red">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">7</div>
+            <h1>Chapter 7: Key Algorithms and Error Handling</h1>
+          </div>
+          <span class="ch-branch-pill">core: lca &amp; exceptions</span>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s7-1"><span class="sec-num">7.1</span> Finding the Lowest Common Ancestor (LCA)</h2>
+          <p>To perform a three-way merge between two branches, the lowest common ancestor (LCA) of the two branches' latest commits must be found. Since commits have a single parent in the base project (Section 1.3, assumption 6), the history is a tree and the common ancestor is unique:</p>
+          <ul class="git-list">
+            <li><strong>Traversal mechanism:</strong> Linear backward traversal along the <code>parentHash</code> chain, fetching commits from the <code>BST</code> (since commits have a single parent in the base project, no queue or BFS is needed).</li>
+            <li><strong>Detecting the meeting point:</strong> First, the IDs of all commits on the path back from the target branch's latest commit are recorded in the custom hash table (<code>MyHashMap</code>). Then the traversal goes backward from the source branch's latest commit, and the first commit found in the hash table is chosen as the base commit.</li>
+          </ul>
+        </div>
+
+        <div class="sec-block">
+          <h2 class="sec-title" id="s7-2"><span class="sec-num">7.2</span> Error Handling System (Custom Exceptions)</h2>
+          <p>All logical and runtime errors must be handled with custom exceptions, so that the program never crashes under any circumstances and shows a helpful message to the user. Naming and grouping the classes is up to you, but the following three principles are required:</p>
+          <ul class="git-list">
+            <li><strong>Inheriting from a common base class:</strong> All project exceptions must inherit from a single base class (such as <code>VcsException</code>), so that the <code>View</code> layer can handle them centrally with <code>try/catch</code>.</li>
+            <li><strong>No raw language exceptions:</strong> Throwing the language's general exceptions directly for logical errors is not allowed. Operating system and file errors (such as <code>IOException</code>) must be caught in the <code>Storage</code> layer and rethrown to upper layers as custom exceptions.</li>
+            <li><strong>Full coverage of error scenarios:</strong> The exceptions must meaningfully cover all errors mentioned in the commands (such as an uninitialized repository, empty staging, an invalid branch name or commit ID, uncommitted changes, merge conflicts and remote errors).</li>
+          </ul>
+        </div>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="ch8">
+        <div class="chapter-banner b-green">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">8</div>
+            <h1>Chapter 8: Bonus Features</h1>
+          </div>
+          <span class="ch-branch-pill">branch: feat/bonus</span>
+        </div>
+
+        <h2 class="sec-title" id="s8-1"><span class="sec-num">8.1</span> Bonus Features Summary Table</h2>
+        <p>Each item is optional and has a separate score, but following the layered architecture and full command of its logic are required:</p>
+
+        <table class="gh-table table-bonus multi-page">
+          <thead>
+            <tr>
+              <th style="width: 27%;">Bonus feature</th>
+              <th>Implementation and technical requirements</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Server and Network API</strong><br /><span class="badge badge-blue">Server Base</span></td>
+              <td>Upgrading <code>push</code>, <code>pull</code>, <code>clone</code> and <code>pull-request</code> from a local folder to a client–server network architecture (Socket or HTTP API). The server serves repositories at a dedicated address (such as <code>host:port/&lt;repository_name&gt;</code>), <code>git remote</code> accepts this address, and a new repository is created on the server with the first <code>push</code>. Client connections must be handled with a thread pool (in Java: <code>ExecutorService</code>; creating raw threads is not allowed), socket and file resources must be released safely when a connection drops, and concurrent changes to each repository must be synchronized with that repository's own lock (such as <code>synchronized</code>). In other languages, the language's equivalent of a thread pool is allowed (such as <code>ThreadPoolExecutor</code> in Python). An address of the form <code>host:port/&lt;repository_name&gt;</code> (with a numeric <code>port</code>) is a network address; any other address is treated as a local folder path, as in the base project, so Windows paths such as <code>C:\repo</code> are not mistaken for network addresses. How the server is run is up to you (a separate program or a separate mode of the same program), but the port and the folder where the server stores repositories must be configurable. The protocol is up to you, but every request must include the repository name, the operation type and the required data, and every response must start with <code>OK</code> or <code>ERROR &lt;message&gt;</code>. The rules and preconditions of <code>push</code>, <code>pull</code>, <code>clone</code> and <code>pull-request</code> are the same as in the base project; only the location of the remote repository changes. Authentication is not required in this part. If the server is unavailable, the connection drops or the repository does not exist, the client shows a clear error message and the program does not stop.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Merge and PR with Full History</strong><br /><span class="badge badge-purple">Merge with History</span></td>
+              <td>Upgrading the merge from squash to a two-parent merge commit (<code>parent_1</code> = target's latest commit, <code>parent_2</code> = source's latest commit), so that the whole chain of the source branch's commits is connected to the target's history through <code>parent_2</code>. As before, the merge commit is appended to the end of the target branch's linked list, but the source branch's commits stay only in their own branch's list. For this reason, in this mode <code>log</code> does not traverse the doubly linked list; instead it starts from <code>HEAD</code> and traverses each commit's parents (<code>parent_1</code> and <code>parent_2</code>) with <code>MyPriorityQueue</code> (a max-heap by commit time). This way, all commits are shown from newest to oldest, and the IDs of visited commits are recorded in <code>MyHashMap</code> so that no commit is shown twice. The LCA algorithm must traverse both parents, and the limitation of Section 1.3, assumption 6 is removed. <code>checkout</code> to any of these commits uses the same base command <code>git checkout &lt;commit_id&gt;</code>; however, <code>reset</code> to them is possible only if bonus feature 3 is implemented.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Time Machine and Undo</strong><br /><span class="badge badge-amber">reset &amp; Undo</span></td>
+              <td>Implementing <code>git reset &lt;commit_id&gt;</code> at three levels, <code>--soft</code>, <code>--mixed</code> and <code>--hard</code> (without physically deleting later commits), and the <code>git reset --undo</code> command with a custom stack (<code>MyStack</code>) to undo the last operation that moved a branch pointer (<code>commit</code>, <code>merge</code>, <code>revert</code>, <code>reset</code> and <code>pull</code>). For each operation, the pair (branch name, previous commit) is pushed onto the stack, and undo is equivalent to <code>reset --hard</code> to it. The stack is saved in <code>.mygit/UNDO_STACK</code> so that it is not lost when the program is closed.<br /> <strong>Command format:</strong> <code>git reset [--soft | --mixed | --hard] &lt;commit_id&gt;</code> (default <code>--mixed</code>). With <code>--soft</code>, only the active branch pointer moves to the target commit, and the differences between the previous commit's files and the target commit are recorded in Staging; the Working Area does not change. With <code>--mixed</code>, the pointer moves and Staging is emptied; the Working Area does not change, and the differences appear as Modified or Untracked. With <code>--hard</code>, the pointer moves, Staging is emptied, and the tracked files in the Working Area are replaced with the target commit's files; since unsaved changes are lost, the user's confirmation (<code>y/n</code>) is requested before running it.<br /> <strong>Preconditions:</strong> The target commit must be in the active branch's history (an ancestor of <code>HEAD</code>), <code>HEAD</code> must not be detached, there must be no unfinished merge, and the target commit must not be before the fork point of any child branch of the active branch. Commits after the target are only removed from the branch's linked list; they remain in the <code>BST</code> and the <code>commits/</code> folder. If the removed commits were already pushed, the next push is rejected according to the base project's rule.<br /> <strong>undo:</strong> Runs only when the branch at the top of the stack is the active branch and the same preconditions as <code>reset --hard</code> hold. After it runs, the top element is popped from the stack, and the undo itself is not pushed onto the stack. After undo, the branch's linked list is rebuilt from <code>parentHash</code>. If the branch had no commits before the operation, undoing that operation is not allowed. Each line of the <code>UNDO_STACK</code> file is one element in the form <code>&lt;branch_name&gt; &lt;commit_id&gt;</code>, and the last line is the top of the stack.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Prefix Tree in Search</strong><br /><span class="badge badge-green">MyTrie</span></td>
+              <td>Implementing <code>MyTrie</code> by hand in the <code>datastructures</code> package and using it instead of the simple search (full <code>BST</code> traversal) for ultra-fast prefix search over the words of commit messages and branch names. The command for this part is <code>git search --prefix "&lt;prefix&gt;"</code>, and the search is case-insensitive. The output has two parts: branches whose names start with the given prefix, and commits whose messages contain at least one word with this prefix (with ID and message, without duplicates, ordered from newest to oldest using <code>MyPriorityQueue</code>). <code>MyTrie</code> is built from the existing commits and branches when the program starts, and is updated with every new <code>commit</code> and <code>branch</code>. The end node of each word holds the IDs of the commits containing that word (or the branch name). The base command <code>git search "&lt;keyword&gt;"</code> stays unchanged.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Advanced Hashing</strong><br /><span class="badge badge-blue">Merkle / Rolling Hash</span></td>
+              <td>Upgrading the <code>Hasher</code> with a Merkle tree (splitting a file into blocks for <code>O(log n)</code> updates of the root hash and detecting changed blocks without comparing the full content) and/or a rolling hash for content-defined chunking, which limits the effect of an insertion or deletion in the middle to that region. Implementing one of them is enough. The main file hash (<code>SHA-1</code>, Section 4.4) stays unchanged for IDs and for the comparisons of the base project; the block structure is used only to detect changed blocks. The output of this part is shown with the <code>git blocks &lt;path&gt;</code> command: for a Merkle tree, the number of blocks (with a fixed, configurable size), the root hash and the numbers of the blocks that changed relative to the same file's version in the latest commit (by comparing the trees from the root down); for a rolling hash, the boundaries (start and end byte) and hash of each chunk, and the chunks that changed relative to the version in the latest commit. If the file does not exist in the latest commit, all blocks are reported as new.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Advanced Diff Engine</strong><br /><span class="badge badge-purple">Extra Diff (LCS)</span></td>
+              <td>Implementing the LCS algorithm in <code>DiffEngine</code> to show line-by-line differences (<code>+</code> and <code>-</code>) in the <code>git diff</code> command, and upgrading the merge to line-by-line mode (only the conflicting lines are placed between conflict markers). The general form of the command is <code>git diff [--staged] [&lt;path&gt;]</code>: <code>git diff</code> shows changes in the Working Area relative to the same file's version in Staging (or the latest commit, if the file is not in Staging); <code>git diff --staged</code> shows changes in Staging relative to the latest commit; and the optional <code>&lt;path&gt;</code> argument limits the output to one file or folder. For each changed file, a header line with the path and change type (<code>ADDED</code>, <code>MODIFIED</code> or <code>DELETED</code>) is printed first, followed by the lines in file order: deleted lines with <code>-</code>, added lines with <code>+</code> and unchanged lines with a space. In a new file all lines are shown with <code>+</code>, and in a deleted file all lines with <code>-</code>. Before the first commit, the comparison is made against an empty version, and if there are no changes a suitable message is shown.</td>
+            </tr>
+            <tr>
+              <td><strong>7. Notification Bot</strong><br /><span class="badge badge-green">Notification Bot</span></td>
+              <td>Connecting to a messenger bot (Telegram or Bale) to send notifications automatically on <code>push</code>, on creating a <code>pull-request</code> or on a conflict, and to run allowed commands (such as <code>status</code>, <code>log</code>, <code>push</code> and <code>pull</code>), only for the user IDs defined in the settings. The bot token must not appear in the code or in the repository history.<br /> The bot works with long polling (periodic <code>getUpdates</code> requests) and needs no public server or webhook. It runs in the background of the same program (in a thread from the thread pool) and runs commands on the repository that is open in the CLI. The bot commands are <code>/status</code>, <code>/log</code>, <code>/push &lt;branch_name&gt;</code> and <code>/pull &lt;branch_name&gt;</code>, and they follow the same rules as the base commands. The output of each command is sent as text to the same user. Messages from users who are not on the allowed list are answered with "You do not have access". The token and the allowed user IDs are read from an environment variable or from a settings file listed in <code>.gitignore</code>. The Bale bot API is compatible with Telegram's; only the base address differs (<code>https://tapi.bale.ai</code> instead of <code>https://api.telegram.org</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>8. AI Assistant</strong><br /><span class="badge badge-amber">Chat API</span></td>
+              <td>Connecting to a chat API to analyze staged changes, generate commit messages automatically (<code>git commit --auto</code>) and give interactive help for fixing errors in the console (<code>git explain</code>). The service for this part is Groq. The API key must not appear in the code or the repository; it must be read from an environment variable or from a settings file listed in <code>.gitignore</code>. The optional voice commit feature (<code>git commit --voice</code>) is done with the ready-made <code>mygit-voice</code> tool and a Google AI Studio voice model. Getting the key, a sample request and full details are given in Section 8.2.</td>
+            </tr>
+            <tr>
+              <td><strong>9. Console File Management and File Tree</strong><br /><span class="badge badge-blue">File Manager &amp; FileTree</span></td>
+              <td>Adding basic file management commands without the <code>git</code> prefix to the CLI: <code>touch</code>, <code>write [-a]</code>, <code>cat</code>, <code>mkdir</code>, <code>cd</code>, <code>ls</code>, <code>rm [-r]</code> and <code>tree</code> (without leaving the Working Area root, and ignoring <code>.mygit</code>), along with implementing the <code>FileTree</code> structure in the <code>datastructures</code> package to show the hierarchy of folders and files in the <code>tree</code> command.<br /> <strong>Command forms:</strong> <code>touch &lt;file&gt;</code>, <code>write &lt;file&gt; "&lt;text&gt;"</code> (overwrites the whole file), <code>write -a &lt;file&gt; "&lt;text&gt;"</code> (appends to the end of the file), <code>cat &lt;file&gt;</code>, <code>mkdir &lt;dir&gt;</code>, <code>cd &lt;dir&gt;</code> (<code>cd ..</code> for the parent folder and <code>cd /</code> for the Working Area root), <code>ls [&lt;dir&gt;]</code>, <code>rm &lt;file&gt;</code>, <code>rm -r &lt;dir&gt;</code> and <code>tree [&lt;dir&gt;]</code>. In <code>write</code>, the sequence <code>\n</code> is converted to a new line. The CLI's current folder is shown in the input prompt. The input paths of all commands, including <code>git</code> commands, are interpreted relative to the current folder and converted to paths relative to the Working Area root before being stored.</td>
+            </tr>
+            <tr>
+              <td><strong>10. Tree View of Branches</strong><br /><span class="badge badge-purple">BranchTree Display</span></td>
+              <td>Upgrading the output of <code>git branch</code> (with no argument) to draw the tree structure of <code>BranchTree</code> graphically, branch by branch, in the console, showing the parent–child hierarchy of branches and the fork points, and marking the active branch with <code>*</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 class="sec-title page-break" id="s8-2"><span class="sec-num">8.2</span> Guide to the AI Assistant and Voice Commits</h2>
+        <p>This section explains how to implement bonus feature 8. It has three features. The first two (<code>git commit --auto</code> and <code>git explain</code>) work with the Groq service. The third (<code>git commit --voice</code>) is optional and is done with a ready-made tool from the TA team.</p>
+
+        <div class="sec-block">
+          <div class="callout callout-blue">
+            <div class="callout-title">🔑 Getting a Groq Key</div>
+            1. Go to <code>https://console.groq.com</code> and create an account.<br /> 2. In the <strong>API Keys</strong> section, create a new key and copy it.<br /> 3. Put the key in the <code>GROQ_API_KEY</code> environment variable. The program reads the key only from this variable (or from a settings file listed in <code>.gitignore</code>).<br /> The free tier of Groq is enough for this project. If the request limit is reached, the service returns a <code>429</code> error.
+          </div>
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                  class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+              <span class="terminal-title">set environment variable</span>
+            </div>
+            <pre class="terminal-body" style="margin:0;"><span class="tc-comment"># Windows (PowerShell) — then open a new terminal</span>
+<span class="tc-cmd">setx</span> GROQ_API_KEY <span class="tc-str">"your-key"</span>
+<span class="tc-comment"># Linux / macOS — add this line to ~/.bashrc or ~/.zshrc</span>
+<span class="tc-cmd">export</span> GROQ_API_KEY=<span class="tc-str">"your-key"</span></pre>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">--auto</span></span>
+            <span class="badge badge-amber">Groq Chat API</span>
+          </div>
+          <div class="cmd-body">
+            The preconditions are the same as for <code>git commit -m</code>. Steps:
+            <ul>
+              <li>For each staged file, the path, the change type (<code>ADDED</code>, <code>MODIFIED</code> or <code>DELETED</code>) and the new content of the file are collected. For a deleted file, the path and change type are enough. To keep the request short, at most the first 200 lines of each file are sent.</li>
+              <li>This text is sent to Groq as in the sample below. The suggested message is in <code>choices[0].message.content</code> of the response.</li>
+              <li>The suggested message is shown and the user chooses one of three options: <code>y</code> to commit, <code>e</code> to edit the message and then commit, <code>n</code> to cancel.</li>
+              <li>After confirmation, the commit is recorded exactly like <code>git commit -m</code> with the same message.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+            <span class="terminal-title">Groq request (OpenAI-compatible)</span>
+          </div>
+          <pre class="terminal-body" style="margin:0; white-space:pre-wrap; word-break:break-word;"><span class="tc-cmd">POST</span> https://api.groq.com/openai/v1/chat/completions
+<span class="tc-out">Authorization: Bearer &lt;GROQ_API_KEY&gt;
+Content-Type: application/json</span>
+
+{
+  <span class="tc-str">"model"</span>: <span class="tc-str">"openai/gpt-oss-20b"</span>,
+  <span class="tc-str">"messages"</span>: [
+    { <span class="tc-str">"role"</span>: <span class="tc-str">"system"</span>, <span class="tc-str">"content"</span>: <span class="tc-str">"You write commit messages. Reply with only one English line in Conventional Commits style (type: summary), under 72 characters."</span> },
+    { <span class="tc-str">"role"</span>: <span class="tc-str">"user"</span>, <span class="tc-str">"content"</span>: <span class="tc-str">"MODIFIED notes.txt\n--- new content ---\nchanged in main"</span> }
+  ]
+}</pre>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="cmd-syntax"><span class="kw">git explain</span></span>
+            <span class="badge badge-amber">Groq Chat API</span>
+          </div>
+          <div class="cmd-body">The program keeps the last command that ended with an error, along with its error text. <code>git explain</code> sends these two to Groq, together with a short system instruction (such as "Explain the cause of the error and how to fix it in at most three sentences in Persian"), and prints the response. If no command has ended with an error since the program started, a suitable message is shown.</div>
+        </div>
+
+        <div class="callout callout-amber">
+          <div class="callout-title">⚠️ Handling Network and Service Errors</div>
+          A lost internet connection, an invalid or missing key (<code>401</code>), a reached request limit (<code>429</code>) and a response taking more than 30 seconds must all be reported with a clear message. In none of these cases does the program stop, and the repository state does not change. If <code>git commit --auto</code> fails, the user is advised to use <code>git commit -m</code>. If the suggested model name changes, the new name will be announced in the course channel.
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-head"><span class="cmd-syntax"><span class="kw">git commit</span> <span class="arg">--voice</span></span> <span class="badge badge-purple">mygit-voice (optional)</span></div>
+          <div class="cmd-body">
+            With this feature, the user talks with an AI through a microphone, and together they choose a commit message. The audio, the graphical page and the connection to the voice model are handled entirely by the ready-made <code>mygit-voice</code> tool. The student only runs the tool, reads its output and records the commit. The preconditions are the same as for <code>git commit -m</code>. Steps:
+            <ul>
+              <li>The staged changes are written to <code>.mygit/VOICE_REQUEST.txt</code>. This is the same text that is built for <code style="white-space:nowrap;">git commit --auto</code>.</li>
+              <li>The tool is run with <code>python mygit-voice.py .mygit/VOICE_REQUEST.txt</code> (<code>python3</code> on Linux and macOS). The path of the tool file is read from the <code>MYGIT_VOICE</code> environment variable.</li>
+              <li>The tool opens a page in the browser. The user talks, the AI shows a suggested message on the page, and the user submits it on the page or by saying «تأیید» ("confirm" in Persian).</li>
+              <li>The program waits for the tool to finish and checks its exit code: <code>0</code> means confirmed, and all of the standard output (stdout) is the commit message; <code>1</code> means cancelled by the user; <code>2</code> means an error, and the error text is in the standard error (stderr).</li>
+              <li>With code <code>0</code>, the commit is recorded exactly like <code>git commit -m</code> with the same message. Finally, the <code>VOICE_REQUEST.txt</code> file is deleted.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout callout-purple">
+          <div class="callout-title">🎙️ Voice Commit Requirements</div>
+          1. Python 3.8 or later (the tool does not need any library to be installed).<br /> 2. Chrome or Edge, and a microphone. Headphones are recommended, so that the played audio is not recorded again.<br /> 3. A Gemini key from <code>https://aistudio.google.com</code> (the <strong>Get API key</strong> section) in the <code>GEMINI_API_KEY</code> environment variable. If this variable is not set, the tool asks for the key on its own page.<br /> 4. Download the ready-made tool package from the address below and extract it. <span style="display:block; direction:ltr; text-align:left; margin:4px 0;"><a href="https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip" download><code style="white-space:nowrap;">https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip</code></a></span> The package contains <code>mygit-voice.py</code>, a guide and test files. You do not need to change the tool's code, and it is not graded.<br /> 5. Before connecting it to your program, test the tool once. On Windows double-click <code>run-demo.bat</code>, and on macOS double-click <code>run-demo.command</code>. On Linux, run <code>run-demo.sh</code>. The tool opens with a few sample changes and prints the confirmed message in the terminal.
+        </div>
+
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Language</th>
+              <th>Running the tool and reading its output and exit code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Java</td>
+              <td><code>ProcessBuilder</code>, reading <code>getInputStream()</code> with UTF-8, and <code>waitFor()</code> for the exit code</td>
+            </tr>
+            <tr>
+              <td>Python</td>
+              <td><code>subprocess.run(..., capture_output=True, text=True, encoding="utf-8")</code> and <code>returncode</code></td>
+            </tr>
+            <tr>
+              <td><span dir="ltr">C#</span></td>
+              <td><code>Process.Start</code> with <code>RedirectStandardOutput</code>, <code>StandardOutput.ReadToEnd()</code> and <code>ExitCode</code></td>
+            </tr>
+            <tr>
+              <td><span dir="ltr">C++</span></td>
+              <td><code>popen</code> (<code>_popen</code> on Windows), reading with <code>fgets</code>, and the exit code from <code>pclose</code> (with <code>WEXITSTATUS</code> on Linux and macOS)</td>
+            </tr>
+            <tr>
+              <td>JavaScript (Node)</td>
+              <td><code>child_process.spawnSync</code> and the <code>stdout</code> and <code>status</code> fields</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      
+      <section class="chapter chapter-break" id="appendix">
+        <div class="chapter-banner b-dark">
+          <div class="chapter-banner-right">
+            <div class="ch-num-circle">★</div>
+            <h1>Appendix: Sample Scenario</h1>
+          </div>
+          <span class="ch-branch-pill">session: init → resolve</span>
+        </div>
+
+        <p>The following scenario is a sample of a complete session with the program, from setting up the repository to resolving a conflict (lines starting with <code>&gt;</code> are user input in the program, lines starting with <code>#</code> are file edits made by the user in the operating system, and the rest is program output; the exact wording of messages is up to you, but the information must be equivalent to the sample, and commit IDs are shortened for brevity):</p>
+
+        <div class="terminal-box appendix-term">
+          <div class="terminal-header">
+            <div style="display:flex;gap:6px;"><span class="term-dot td-r"></span><span
+                class="term-dot td-y"></span><span class="term-dot td-g"></span></div>
+            <span class="terminal-title">mygit-cli — interactive session</span>
+          </div>
+          <pre class="terminal-body" style="margin:0;"><span class="tc-prompt">&gt;</span> <span class="tc-cmd">git init</span>
+<span class="tc-out">Initialized empty repository in /home/user/project/.mygit</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git register</span> <span class="tc-str">"Ali Zandian"</span> ali@example.com
+<span class="tc-out">Author set to Ali Zandian &lt;ali@example.com&gt;</span>
+<span class="tc-comment"># [User creates notes.txt with content: "first line"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git status</span>
+<span class="tc-out">On branch main
+Untracked:
+    notes.txt</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> .
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"add notes"</span>
+<span class="tc-out">[main <span class="tc-hash">3f2a9c1</span>] add notes</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git branch</span> feature
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git checkout</span> feature
+<span class="tc-out">Switched to branch 'feature'</span>
+<span class="tc-comment"># [User edits notes.txt to: "changed in feature"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> notes.txt
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"edit notes in feature"</span>
+<span class="tc-out">[feature <span class="tc-hash">a81d0e4</span>] edit notes in feature</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git checkout</span> main
+<span class="tc-out">Switched to branch 'main'</span>
+<span class="tc-comment"># [User edits notes.txt to: "changed in main"]</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git add</span> notes.txt
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git commit</span> -m <span class="tc-str">"edit notes in main"</span>
+<span class="tc-out">[main <span class="tc-hash">5c7b2f9</span>] edit notes in main</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git merge</span> feature
+<span class="tc-err">CONFLICT: notes.txt</span>
+<span class="tc-out">Merge stopped; resolve conflicts with "git conflict resolve"</span>
+<span class="tc-comment"># [Contents of notes.txt in Working Area:]</span>
+<span class="tc-cmd">&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours</span>
+changed in main
+<span class="tc-out">=======</span>
+changed in feature
+<span class="tc-hash">&gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git conflict resolve</span> notes.txt --use theirs
+<span class="tc-out">Resolved notes.txt
+[main <span class="tc-hash">9e14b07</span>] Merge branch 'feature' into 'main'</span>
+<span class="tc-prompt">&gt;</span> <span class="tc-cmd">git log</span>
+<span class="tc-out">commit <span class="tc-hash">9e14b07</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:40
+    Merge branch 'feature' into 'main'
+commit <span class="tc-hash">5c7b2f9</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:38
+    edit notes in main
+commit <span class="tc-hash">3f2a9c1</span>  Ali Zandian &lt;ali@example.com&gt;  2026-10-22 18:35
+    add notes</span></pre>
+        </div>
+
+        <div class="callout callout-purple" style="margin:10px 0 0 0;padding:10px 14px;">
+          <div class="callout-title">📌 Note on History After the Merge</div>
+          According to Section 1.3, assumption 6, commit <code>a81d0e4</code> from the <code>feature</code> branch does not appear in the <code>git log</code> output of the <code>main</code> branch, because the basic merge has a single parent; showing it is part of the merge-with-full-history bonus feature.
+        </div>
+      </section>
+
+    
+    </main>
+    <aside class="rail" id="rail" aria-label="Chapter graph"></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="sf-inner">
+      <div class="sf-graph" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="sf-line"><code>git log -1</code> — web edition of the Git project specification, Data Structures course, University of Isfahan</p>
+      <p class="sf-links">
+        <a href="../spec-en.html">Printable A4 version</a>
+        <span aria-hidden="true">•</span>
+        <a href="../project-git-spec-en.pdf" download>Download PDF</a>
+        <span aria-hidden="true">•</span>
+        <a href="../tools/mygit-voice.zip" download>Download the voice commit tool</a>
+        <span aria-hidden="true">•</span>
+        <a href="#top">Back to top</a>
+      </p>
+      <p class="sf-credit">designed by <strong>Ali Zandian</strong> &amp; <strong>Amirhossein Karimi Zarchi</strong></p>
+      <p class="sf-build">built from <code>spec-en.html</code> · 2026-12-15</p>
+    </div>
+  </footer>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <strong id="drawer-title">git log --graph</strong>
+        <button class="drawer-close" type="button" data-close aria-label="Close">✕</button>
+      </div>
+      <nav class="drawer-list" id="drawer-list"></nav>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/player.js" defer></script>
+</body>
+
+</html>
