@@ -1,29 +1,270 @@
+<p align="center">
+  <img src="site/og-image.png" alt="mygit — Git Project, Data Structures, University of Isfahan" width="820">
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="#fa">فارسی</a>
+</p>
+
+<a name="en"></a>
+
+# mygit — Git Project
+
+**Design and implementation of a version control system from scratch, built on custom data structures**
+
+Phase 2 project of the Data Structures course — Faculty of Computer Engineering, University of Isfahan — Fall 2026 (1405 SH)<br>
+Course instructor: Dr. Fatemi
+
+🌐 **Project website:** [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/)
+
+| | |
+|---|---|
+| 📖 Full specification (web version) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) |
+| 📄 Download PDF | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) |
+| 🖨️ Printable A4 version | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) |
+| 🎙️ Voice commit tool | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) |
+
+---
+
+## What is the project about?
+
+Each student builds a simplified version of Git.
+The program is called `mygit` and keeps all repository data in a `.mygit` folder.
+It runs as an interactive command-line program. Commands are typed with the `git` prefix, just like in real Git:
+
+- **Setup:** `init`, `register`
+- **Tracking changes:** `add`, `rm`, `ls-files`, `status`, `commit`, `restore`
+- **History:** `log`, `show`, `search`
+- **Branching and merging:** `branch`, `checkout`, `merge`, `conflict resolve`, `revert`
+- **Remote repository:** `remote`, `clone`, `push`, `pull`, `pull-request`
+
+The main goal is to work with data structures inside a real system.
+Students may not use the language's built-in data structures.
+They implement every structure themselves, and each one has a specific role in the system:
+
+| Data structure | Role in mygit |
+|---|---|
+| `MyArrayList` | Dynamic lists (conflicted files, `status` and `ls-files` output, sorted input of the Hasher) |
+| `MyHashMap` | Branch reference table (`RefTable`) and visited commits in the LCA algorithm |
+| `MyLinkedList` (doubly linked) | Commit chain of each branch, traversed by `log` |
+| `BranchTree` | Parent–child relationships between branches |
+| Binary search tree (`BST`) | Global index of all commits by their SHA-1 ID |
+| `AVLTree` | File list of each commit and the staging area, keyed by file path |
+| `MyPriorityQueue` (max-heap) | Ranking `search` results by keyword frequency |
+
+## Design highlights
+
+- **Smart snapshots:** Unchanged files are not stored again. The new commit only points to the commit that holds the file's last physical copy.
+- **Merge with the lowest common ancestor (LCA):** Conflicts are found with a three-way comparison. The user resolves each one with a dedicated command (`git conflict resolve`).
+- **Squash merge:** A merge creates a single-parent commit. The history stays simple and easy to follow.
+- **Layered architecture:** The program has six modules: View, Service, Storage, Core, DataStructures and Algorithms. Each layer may only depend on the layers it is allowed to use.
+- **Local remote repository:** `push`, `pull`, `clone` and pull requests work between folders. The base project needs no network.
+- **Error handling:** Every error has a clear message, and the program never crashes.
+
+## Bonus features
+
+Each feature is optional. Full details are in Chapter 8 of the specification.
+
+1. Server and network API (`push`, `pull`, `clone` and pull requests over the network)
+2. Merge and pull requests with full history (two-parent merge commits)
+3. Time machine: `reset` and `undo`
+4. Prefix search with a trie
+5. Advanced hashing: Merkle tree or rolling hash
+6. Diff engine with the LCS algorithm (`git diff`)
+7. Notification bot for Telegram or Bale
+8. AI assistant: automatic commit messages, error explanations and voice commits
+9. File management in the console and a file tree
+10. Tree view of branches
+
+---
+
+## 🎙️ Voice commit tool (for students)
+
+This tool is for bonus feature 8 (`git commit --voice`).
+The user talks with an AI, and together they choose a commit message.
+The tool handles the audio, the graphical page and the connection to the model.
+You only run the tool from your program and read its output.
+You don't need to change the tool's code, and it is not graded.
+
+The other two parts of bonus feature 8 (`git commit --auto` and `git explain`) use the Groq API. They are explained in section 8-2 of the specification.
+
+### 1. Download
+
+Download the package and extract it:
+[mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip)
+
+The package contains these files:
+
+| File | Purpose |
+|---|---|
+| `mygit-voice.py` | The tool itself |
+| `run-demo.bat` | Quick test on Windows |
+| `run-demo.command` | Quick test on macOS |
+| `run-demo.sh` | Quick test on Linux |
+| `example-request.txt` | Sample file of staged changes |
+| `README.md` | Full guide |
+
+### 2. Requirements
+
+- Python 3.8 or later. No packages need to be installed.
+- Chrome or Edge, and a microphone. Headphones are recommended.
+- A Gemini API key from [aistudio.google.com](https://aistudio.google.com) (the Get API key section).
+
+Put the key in the `GEMINI_API_KEY` environment variable.
+If it is not set, the tool asks for the key on its own page.
+
+```
+# Windows (PowerShell) — then open a new terminal
+setx GEMINI_API_KEY "your-key"
+# Linux / macOS — add this line to ~/.bashrc or ~/.zshrc
+export GEMINI_API_KEY="your-key"
+```
+
+### 3. Try the tool
+
+Try the tool once before writing any code.
+
+- Windows: double-click `run-demo.bat`.
+- macOS: double-click `run-demo.command`.
+- Linux: run `./run-demo.sh`.
+
+The tool opens in the browser with a few sample changes.
+Click «شروع گفتگو» (Start conversation) and talk.
+The suggested message appears on the page, and you can edit it.
+Click «ثبت کامیت» (Commit) or say «تأیید» ("confirm" in Persian) to submit the message. It is then printed in the terminal.
+
+### 4. Connect it to your program
+
+Your program does these three things:
+
+1. It writes the staged changes to `.mygit/VOICE_REQUEST.txt`. This is the same text that is built for `git commit --auto`. See `example-request.txt` for the format.
+2. It runs the tool. Read the tool's path from the `MYGIT_VOICE` environment variable.
+   ```
+   python mygit-voice.py .mygit/VOICE_REQUEST.txt
+   ```
+   On Linux and macOS, use `python3` instead of `python`.
+3. It waits for the tool to finish and checks the exit code:
+
+| Exit code | Meaning | What your program does |
+|---|---|---|
+| `0` | The user confirmed the message | All of stdout is the message. Commit it the same way as `git commit -m`. |
+| `1` | The user cancelled or closed the page | No commit is made. |
+| `2` | Error | The error text is in stderr. Show it to the user. |
+
+At the end, delete `VOICE_REQUEST.txt`.
+Section 8-2 of the specification shows how to run an external program in Java, Python, C#, C++ and Node.
+
+### 5. Test your program without a microphone
+
+When `MYGIT_VOICE_DRY_RUN` is set, the tool does not open the browser and answers immediately.
+This is useful for testing your own code.
+
+```
+# Linux / macOS
+MYGIT_VOICE_DRY_RUN="feat: add notes" python3 mygit-voice.py .mygit/VOICE_REQUEST.txt   # exit 0
+MYGIT_VOICE_DRY_RUN=cancel python3 mygit-voice.py .mygit/VOICE_REQUEST.txt              # exit 1
+# Windows (PowerShell)
+$env:MYGIT_VOICE_DRY_RUN="feat: add notes"
+```
+
+### Troubleshooting
+
+- **The browser did not open:** Open the address printed in the terminal yourself.
+- **Model not found:** Change the model name on the tool's page. The new name will be announced in the course channel.
+- **Usage limit reached or connection lost:** Type the message yourself in the message box (the left panel) and submit it.
+
+---
+
+## About this repository
+
+This repository is the web edition of the project specification.
+The source document is a single A4 HTML file. The web version and the PDF are both built from it.
+
+**Site features:**
+
+- A design based on a commit graph. Chapters appear as commits on a branch, and a HEAD marker moves as you scroll.
+- An interactive player for the appendix scenario. It runs a complete mygit session step by step and shows the data structures (BST, linked list, …) changing on screen.
+- A mobile-friendly layout, a printable A4 version and a PDF file.
+
+**Tech stack:**
+
+- HTML, CSS and JavaScript, with no framework
+- Build script in Python (standard library only)
+- Automatic deployment to GitHub Pages with GitHub Actions
+- Voice tool built with the Gemini Live API (WebSocket) and the Web Audio API
+
+**Build and deploy:**
+
+1. Edit the document text only in `site/spec.html`.
+2. Run `python3 site/build.py` to preview the site locally. It builds `index.html` and `tools/mygit-voice.zip`. GitHub Actions also runs it on every deployment.
+3. After changing the document, export a new PDF and replace `site/project-git-spec.pdf`.
+4. Push to `main`. The site is built and deployed automatically.
+
+```
+site/
+  spec.html              source document (A4)
+  template.html          web edition template
+  build.py               builds index.html and the tool zip
+  index.html             web edition (built output)
+  assets/                styles, scripts and the scenario player
+  tools/mygit-voice/     source of the voice commit tool
+  tools/mygit-voice.zip  tool package (built output)
+  project-git-spec.pdf   PDF version
+.github/workflows/       automatic deployment to GitHub Pages
+```
+
+---
+
+## Authors
+
+Project design, specification, web edition and voice commit tool:
+
+- **Ali Zandian** — [@alizn7](https://github.com/alizn7)
+- **Amirhossein Karimi Zarchi**
+
+Teaching assistants of the Data Structures course, University of Isfahan — Fall 2026
+
+<br>
+
+---
+
+<a name="fa"></a>
+
 <div dir="rtl">
+
+<p align="center">
+  <a href="#en">English</a> · <b>فارسی</b>
+</p>
 
 # پروژه گیت (mygit)
 
 **طراحی و پیاده‌سازی یک سیستم کنترل نسخه از صفر، با ساختارهای داده‌ی اختصاصی**
 
-پروژه‌ی فاز دوم درس ساختمان داده — دانشکده مهندسی کامپیوتر، دانشگاه اصفهان — پاییز ۱۴۰۵
+پروژه‌ی فاز دوم درس ساختمان داده — دانشکده مهندسی کامپیوتر، دانشگاه اصفهان — پاییز ۱۴۰۵<br>
 استاد درس: دکتر فاطمی
 
-🌐 **سایت پروژه:** https://alizn7.github.io/mygit-vcs-spec/
+🌐 **سایت پروژه:** [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/)
 
 | | |
 |---|---|
-| 📖 سند کامل (نسخه وب) | https://alizn7.github.io/mygit-vcs-spec/ |
-| 📄 دانلود PDF | https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf |
-| 🖨️ نسخه A4 قابل چاپ | https://alizn7.github.io/mygit-vcs-spec/spec.html |
-| 🎙️ ابزار کامیت صوتی | https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip |
+| 📖 سند کامل (نسخه وب) | [alizn7.github.io/mygit-vcs-spec](https://alizn7.github.io/mygit-vcs-spec/) |
+| 📄 دانلود PDF | [project-git-spec.pdf](https://alizn7.github.io/mygit-vcs-spec/project-git-spec.pdf) |
+| 🖨️ نسخه A4 قابل چاپ | [spec.html](https://alizn7.github.io/mygit-vcs-spec/spec.html) |
+| 🎙️ ابزار کامیت صوتی | [mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip) |
 
 ---
 
 ## پروژه درباره‌ی چیست؟
 
 در این پروژه هر دانشجو یک نسخه‌ی ساده‌شده از Git می‌سازد.
-اسم برنامه `mygit` است و همه‌ی اطلاعات مخزن را در پوشه‌ی `.mygit` نگه می‌دارد.
-برنامه در خط فرمان اجرا می‌شود و دستورهای آشنای Git را دارد:
-`init`، `add`، `commit`، `log`، `branch`، `checkout`، `merge`، `revert`، `push`، `pull`، `clone` و درخواست ادغام (Pull Request).
+اسم برنامه `mygit` است و همه‌ی اطلاعات مخزن را در پوشه‌ی <code dir="ltr">.mygit</code> نگه می‌دارد.
+برنامه در خط فرمان و به‌صورت تعاملی اجرا می‌شود. دستورها مثل Git واقعی با پیشوند `git` وارد می‌شوند:
+
+- **راه‌اندازی:** `init`، `register`
+- **رهگیری تغییرات:** `add`، `rm`، `ls-files`، `status`، `commit`، `restore`
+- **تاریخچه:** `log`، `show`، `search`
+- **شاخه‌بندی و ادغام:** `branch`، `checkout`، `merge`، `conflict resolve`، `revert`
+- **مخزن ریموت:** `remote`، `clone`، `push`، `pull`، `pull-request`
 
 هدف اصلی، کار با ساختارهای داده در یک سیستم واقعی است.
 دانشجو اجازه ندارد از ساختارهای آماده‌ی زبان استفاده کند.
@@ -31,28 +272,29 @@
 
 | ساختار داده | کاربرد در mygit |
 |---|---|
-| درخت جستجوی دودویی (BST) | نگه‌داری و جستجوی کامیت‌ها با شناسه‌ی SHA-1 |
-| لیست پیوندی دوطرفه | تاریخچه‌ی هر شاخه |
-| BranchTree | رابطه‌ی پدر و فرزندی شاخه‌ها |
-| جدول درهم‌سازی (MyHashMap) | جدول ارجاع‌ها (شاخه‌ها و HEAD) و پیدا کردن جد مشترک |
-| درخت AVL | ناحیه‌ی Staging |
-| صف اولویت (MyPriorityQueue) | مرتب‌سازی کامیت‌ها بر اساس زمان |
+| `MyArrayList` | لیست‌های پویا (فایل‌های متعارض، خروجی `status` و `ls-files`، ورودی مرتب‌شده‌ی Hasher) |
+| `MyHashMap` | جدول ارجاع شاخه‌ها (`RefTable`) و ثبت کامیت‌های دیده‌شده در الگوریتم LCA |
+| `MyLinkedList` (دوطرفه) | زنجیره‌ی کامیت‌های هر شاخه، برای پیمایش در `log` |
+| `BranchTree` | رابطه‌ی پدر و فرزندی شاخه‌ها |
+| درخت جستجوی دودویی (`BST`) | شاخص سراسری همه‌ی کامیت‌ها با شناسه‌ی SHA-1 |
+| `AVLTree` | فهرست فایل‌های هر کامیت و ناحیه‌ی Staging، بر اساس مسیر فایل |
+| `MyPriorityQueue` (Max-Heap) | رتبه‌بندی نتایج `search` بر اساس تعداد تکرار کلمه |
 
 ## نکته‌های طراحی
 
-- **اسنپ‌شات هوشمند:** فایل‌هایی که تغییر نکرده‌اند دوباره ذخیره نمی‌شوند. کامیت جدید فقط به نسخه‌ی قبلی اشاره می‌کند.
-- **ادغام با جد مشترک (LCA):** تعارض‌ها با مقایسه‌ی سه نسخه پیدا می‌شوند. کاربر آن‌ها را با دستور مشخص حل می‌کند.
+- **اسنپ‌شات هوشمند:** فایل‌هایی که تغییر نکرده‌اند دوباره ذخیره نمی‌شوند. کامیت جدید فقط به کامیتی اشاره می‌کند که آخرین کپی فیزیکی فایل در آن است.
+- **ادغام با پایین‌ترین جد مشترک (LCA):** تعارض‌ها با مقایسه‌ی سه‌طرفه پیدا می‌شوند. کاربر هر تعارض را با یک دستور مشخص (`git conflict resolve`) حل می‌کند.
 - **Squash Merge:** ادغام یک کامیت تک‌والدی می‌سازد. تاریخچه ساده و قابل دنبال کردن می‌ماند.
-- **معماری لایه‌ای:** برنامه شش لایه دارد: View، Service، Storage، Core، DataStructures و Algorithms. هر لایه فقط با لایه‌ی مجاز خودش کار می‌کند.
-- **مخزن ریموت محلی:** `push`، `pull` و `clone` بین پوشه‌ها کار می‌کنند. برای پایه‌ی پروژه شبکه لازم نیست.
-- **مدیریت خطا:** هر خطا پیام روشن دارد و برنامه هیچ‌وقت متوقف نمی‌شود.
+- **معماری لایه‌ای:** برنامه شش ماژول دارد: View، Service، Storage، Core، DataStructures و Algorithms. هر لایه فقط به لایه‌های مجاز خودش وابسته است.
+- **مخزن ریموت محلی:** `push`، `pull`، `clone` و درخواست ادغام (Pull Request) بین پوشه‌ها کار می‌کنند. برای پایه‌ی پروژه شبکه لازم نیست.
+- **مدیریت خطا:** هر خطا پیام روشن دارد و برنامه هیچ‌وقت کرش نمی‌کند.
 
 ## بخش‌های امتیازی
 
 پیاده‌سازی هر بخش اختیاری است. جزئیات کامل هر بخش در فصل ۸ سند آمده است.
 
-1. بستر سرور و API شبکه (push و pull روی شبکه)
-2. ادغام و Pull Request با تاریخچه‌ی کامل
+1. بستر سرور و API شبکه (`push`، `pull`، `clone` و درخواست ادغام روی شبکه)
+2. ادغام و Pull Request با تاریخچه‌ی کامل (کامیت ادغام دووالدی)
 3. ماشین زمان: `reset` و `undo`
 4. جستجوی پیشوندی با درخت Trie
 5. هشینگ پیشرفته: درخت مرکل یا Rolling Hash
@@ -72,9 +314,12 @@
 شما فقط ابزار را از برنامه‌تان اجرا می‌کنید و خروجی آن را می‌خوانید.
 تغییر کد ابزار لازم نیست و جزو نمره نیست.
 
+دو قابلیت دیگر امتیازی ۸ (`git commit --auto` و `git explain`) با Groq کار می‌کنند. توضیح آن‌ها در بخش ۸-۲ سند آمده است.
+
 ### ۱. دانلود
+
 فایل را دانلود و از حالت فشرده خارج کنید:
-https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip
+[mygit-voice.zip](https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip)
 
 داخل بسته این فایل‌ها هست:
 
@@ -88,12 +333,15 @@ https://alizn7.github.io/mygit-vcs-spec/tools/mygit-voice.zip
 | `README.md` | راهنمای کامل |
 
 ### ۲. پیش‌نیاز
+
 - Python 3.8 یا بالاتر. نصب کتابخانه لازم نیست.
 - مرورگر Chrome یا Edge و میکروفون. هدفون توصیه می‌شود.
-- کلید Gemini از https://aistudio.google.com (بخش Get API key).
+- کلید Gemini از [aistudio.google.com](https://aistudio.google.com) (بخش Get API key).
 
 کلید را در متغیر محیطی `GEMINI_API_KEY` بگذارید.
 اگر نگذارید، ابزار کلید را در صفحه‌ی خودش می‌پرسد.
+
+<div dir="ltr">
 
 ```
 # Windows (PowerShell) — then open a new terminal
@@ -102,11 +350,15 @@ setx GEMINI_API_KEY "your-key"
 export GEMINI_API_KEY="your-key"
 ```
 
+</div>
+
 ### ۳. تست ابزار
+
 قبل از نوشتن کد، ابزار را یک بار امتحان کنید.
+
 - ویندوز: روی `run-demo.bat` دابل‌کلیک کنید.
 - مک: روی `run-demo.command` دابل‌کلیک کنید.
-- لینوکس: `./run-demo.sh` را اجرا کنید.
+- لینوکس: <code dir="ltr">./run-demo.sh</code> را اجرا کنید.
 
 ابزار با چند تغییر نمونه در مرورگر باز می‌شود.
 روی «شروع گفتگو» بزنید و صحبت کنید.
@@ -114,27 +366,39 @@ export GEMINI_API_KEY="your-key"
 با دکمه‌ی «ثبت کامیت» یا با گفتن «تأیید» پیام ثبت می‌شود و در ترمینال چاپ می‌شود.
 
 ### ۴. اتصال به برنامه‌ی شما
+
 برنامه‌ی شما این سه کار را انجام می‌دهد:
-1. متن تغییرات staged را در `.mygit/VOICE_REQUEST.txt` می‌نویسد.
-2. ابزار را اجرا می‌کند. مسیر ابزار را از متغیر محیطی `MYGIT_VOICE` بخوانید.
-   ```
-   python mygit-voice.py .mygit/VOICE_REQUEST.txt
-   ```
-   در لینوکس و مک به جای `python` از `python3` استفاده کنید.
-3. منتظر پایان اجرا می‌ماند و کد خروج را بررسی می‌کند:
+
+1. متن تغییرات staged را در <code dir="ltr">.mygit/VOICE_REQUEST.txt</code> می‌نویسد. این همان متنی است که برای `git commit --auto` ساخته می‌شود. قالب آن در `example-request.txt` آمده است.
+2. ابزار را با دستور زیر اجرا می‌کند. مسیر ابزار را از متغیر محیطی `MYGIT_VOICE` بخوانید.
+3. منتظر پایان اجرا می‌ماند و کد خروج را بررسی می‌کند.
+
+<div dir="ltr">
+
+```
+python mygit-voice.py .mygit/VOICE_REQUEST.txt
+```
+
+</div>
+
+در لینوکس و مک به جای `python` از `python3` استفاده کنید.
 
 | کد خروج | معنی | کار برنامه |
 |---|---|---|
 | `0` | کاربر پیام را تأیید کرد | کل stdout همان پیام است. کامیت را مثل `git commit -m` ثبت کنید. |
-| `1` | کاربر لغو کرد | کامیتی ثبت نمی‌شود. |
+| `1` | کاربر لغو کرد یا صفحه را بست | کامیتی ثبت نمی‌شود. |
 | `2` | خطا | متن خطا در stderr است. آن را به کاربر نشان دهید. |
 
 در پایان، فایل `VOICE_REQUEST.txt` را حذف کنید.
 نحوه‌ی اجرای برنامه‌ی خارجی در Java، Python، C#، C++ و Node در بخش ۸-۲ سند آمده است.
 
 ### ۵. تست برنامه بدون میکروفون
+
 با متغیر `MYGIT_VOICE_DRY_RUN` ابزار مرورگر را باز نمی‌کند و فوراً جواب می‌دهد.
 این برای تست کد خودتان مفید است.
+
+<div dir="ltr">
+
 ```
 # Linux / macOS
 MYGIT_VOICE_DRY_RUN="feat: add notes" python3 mygit-voice.py .mygit/VOICE_REQUEST.txt   # exit 0
@@ -143,45 +407,57 @@ MYGIT_VOICE_DRY_RUN=cancel python3 mygit-voice.py .mygit/VOICE_REQUEST.txt      
 $env:MYGIT_VOICE_DRY_RUN="feat: add notes"
 ```
 
+</div>
+
 ### اگر مشکلی پیش آمد
+
 - **مرورگر باز نشد:** نشانی چاپ‌شده در ترمینال را دستی باز کنید.
 - **مدل پیدا نشد:** نام مدل را در خود صفحه عوض کنید. نام جدید در کانال درس اعلام می‌شود.
-- **سقف استفاده پر شد یا اتصال قطع شد:** پیام را در کادر سمت چپ دستی بنویسید و ثبت کنید.
+- **سقف استفاده پر شد یا اتصال قطع شد:** پیام را در کادر پیام (ستون سمت چپ) دستی بنویسید و ثبت کنید.
 
 ---
 
 ## درباره‌ی این ریپازیتوری
 
 این ریپازیتوری نسخه‌ی وب سند پروژه است.
-سند اصلی یک فایل HTML در قطع A4 است و نسخه‌ی وب و PDF از روی همان ساخته می‌شوند.
+سند اصلی یک فایل HTML در قطع A4 است. نسخه‌ی وب و PDF هر دو از روی همان ساخته می‌شوند.
 
 **ویژگی‌های سایت:**
+
 - طراحی بر اساس گراف کامیت. فصل‌ها مثل کامیت‌های یک شاخه نمایش داده می‌شوند و نشانگر HEAD با اسکرول جابه‌جا می‌شود.
 - پخش‌کننده‌ی تعاملی سناریوی پیوست. هر قدم از یک جلسه‌ی کامل کار با mygit اجرا می‌شود و تغییر ساختارهای داده (BST، لیست پیوندی، ...) روی صفحه دیده می‌شود.
 - نمایش مناسب در موبایل، نسخه‌ی A4 قابل چاپ و فایل PDF.
 
 **فناوری‌ها:**
-HTML، CSS و JavaScript بدون فریم‌ورک
-· اسکریپت ساخت با پایتون (فقط کتابخانه‌ی استاندارد)
-· انتشار خودکار با GitHub Actions روی GitHub Pages
-· ابزار صوتی با Gemini Live API (WebSocket) و Web Audio API
+
+- HTML، CSS و JavaScript بدون فریم‌ورک
+- اسکریپت ساخت با پایتون (فقط کتابخانه‌ی استاندارد)
+- انتشار خودکار روی GitHub Pages با GitHub Actions
+- ابزار صوتی با Gemini Live API (WebSocket) و Web Audio API
 
 **ساخت و انتشار:**
-1. فقط `site/spec.html` را ویرایش کنید.
-2. `python3 site/build.py` را اجرا کنید. این دستور `index.html` و `tools/mygit-voice.zip` را می‌سازد.
+
+1. متن سند را فقط در `site/spec.html` ویرایش کنید.
+2. برای پیش‌نمایش محلی، `python3 site/build.py` را اجرا کنید. این دستور `index.html` و `tools/mygit-voice.zip` را می‌سازد. GitHub Actions هم در هر انتشار همین دستور را اجرا می‌کند.
 3. بعد از تغییر سند، PDF جدید بگیرید و جای `site/project-git-spec.pdf` بگذارید.
 4. با push روی `main`، سایت خودکار ساخته و منتشر می‌شود.
 
+<div dir="ltr">
+
 ```
 site/
-  spec.html             سند اصلی (A4)
-  template.html         قالب نسخه وب
-  build.py              ساخت index.html و زیپ ابزار
-  assets/               استایل، اسکریپت‌ها و پخش‌کننده‌ی سناریو
-  tools/mygit-voice/    سورس ابزار کامیت صوتی
-  project-git-spec.pdf  نسخه PDF
-.github/workflows/      انتشار خودکار روی GitHub Pages
+  spec.html              source document (A4)
+  template.html          web edition template
+  build.py               builds index.html and the tool zip
+  index.html             web edition (built output)
+  assets/                styles, scripts and the scenario player
+  tools/mygit-voice/     source of the voice commit tool
+  tools/mygit-voice.zip  tool package (built output)
+  project-git-spec.pdf   PDF version
+.github/workflows/       automatic deployment to GitHub Pages
 ```
+
+</div>
 
 ---
 
@@ -190,7 +466,7 @@ site/
 طراحی پروژه، نگارش سند، نسخه‌ی وب و ابزار کامیت صوتی:
 
 - **علی زندیان** (Ali Zandian) — [@alizn7](https://github.com/alizn7)
-- **امیرحسین کریمی زارچی** (Amirhossein Karimi)
+- **امیرحسین کریمی زارچی** (Amirhossein Karimi Zarchi)
 
 دستیاران آموزشی درس ساختمان داده، دانشگاه اصفهان — پاییز ۱۴۰۵
 
